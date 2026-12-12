@@ -26,9 +26,42 @@
 .stage-unit{font-size:.83rem;color:#436374}
 .brandbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .university-logo{display:block;width:clamp(110px,18vw,160px);height:auto;max-width:40%;flex-shrink:0}
+.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.actions>*{min-width:0;font-size:.88rem;padding:9px 5px}
+.actions .demo-actions{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0}
+@media(max-width:450px){.actions{grid-template-columns:repeat(2,minmax(0,1fr))}.actions select{grid-column:1/-1}}
+#replay:not(:disabled){color:#174b64;border-color:#a6c6d1;background:#e8f2f6}
+#replay:disabled{cursor:default}
+.grade-card{position:relative;isolation:isolate;text-align:center;padding:14px 12px 15px;background:#eff4f5;color:#516572;border-color:#d9e5e8}
+.grade-card h2{margin:0;font-size:.86rem;letter-spacing:.1em}
+.grade-visual{position:relative;display:grid;place-items:center;min-height:92px;max-width:190px;margin:0 auto}
+#gradeLetter{font-size:clamp(4rem,8vw,5.5rem);line-height:1.08;font-weight:850;letter-spacing:-.04em}
+#gradeCaption{margin:3px 0 0;font-size:.9rem;font-weight:650}
+.grade-card[data-grade="S"]{background:radial-gradient(ellipse at 50% 50%,#fff7bd 0,#fff0a7 35%,#f7d36e 100%);color:#5d3800;border-color:#d59c2d;box-shadow:inset 0 0 20px #fffbea}
+.grade-card[data-grade="S"] #gradeLetter{color:#8a5100;text-shadow:0 1px #fff9c8,0 0 18px #fffbdb}
+.grade-card[data-grade="A"]{background:#e5f3ef;color:#12634f;border-color:#8bc4b5}
+.grade-card[data-grade="B"]{background:#e9eff7;color:#465f83;border-color:#aebed3}
+.grade-card[data-grade="C"]{background:#f1edef;color:#6e5765;border-color:#d1c4cd}
+.grade-card[data-grade="C"] #gradeLetter{opacity:.75}
+.sparkle{display:none;position:absolute;color:#88540a;font-size:1.6rem;line-height:1;text-shadow:0 0 9px #fff9bd;pointer-events:none}
+.grade-card[data-grade="S"] .sparkle{display:block;animation:glint .8s ease-in-out 3 both}
+.spark1{top:12%;left:17%}.spark2{top:8%;right:15%;animation-delay:.2s!important}
+.spark3{bottom:16%;right:21%;animation-delay:.35s!important}.spark4{bottom:14%;left:16%;animation-delay:.1s!important}
+@keyframes glint{0%,100%{transform:scale(.78) rotate(0);opacity:.57}50%{transform:scale(1.4) rotate(16deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.grade-card[data-grade="S"] .sparkle{animation:none}}
+@media(min-width:691px){.grid{grid-template-rows:max-content 1fr}.grid>#gradeCard{grid-area:1 / 1 / 2 / 2}.grid>.panel{grid-row:2}.grid>section:not(#gradeCard){grid-row:1 / 3;grid-column:2}}
+@media(max-width:690px){.grade-card{padding:9px}.grade-visual{min-height:52px}#gradeLetter{font-size:3rem}.grade-card h2,#gradeCaption{font-size:.79rem}}
 </style></head>
 <body><main><header><div class="brandbar"><div class="brand">PHYSICS PLAYGROUND / 16</div><img class="university-logo" src="assets/hokusho-university.png" width="2172" height="724" alt="北翔大学 HOKUSHO UNIVERSITY"></div><h1>バックフリップ・ラボ</h1><p>ジャンプ力を決め、空中で身体を丸めてから伸ばそう。高いジャンプでは2回転にも挑戦できます。</p></header>
 <div class="grid">
+<section id="gradeCard" class="card grade-card" data-grade="pending" aria-label="着地評価">
+ <h2>着地評価</h2>
+ <div class="grade-visual">
+  <span class="sparkle spark1" aria-hidden="true">✦</span><span class="sparkle spark2" aria-hidden="true">✧</span><span class="sparkle spark3" aria-hidden="true">✦</span><span class="sparkle spark4" aria-hidden="true">✧</span>
+  <strong id="gradeLetter">—</strong>
+ </div>
+ <p id="gradeCaption">着地すると評価が出ます</p>
+</section>
 <section class="card" aria-label="バックフリップの操作">
 <div class="stage-inertia"><span>慣性モーメント</span><div><strong id="stageInertia">10.5</strong> <span class="stage-unit">kg·m²</span></div></div>
 <div class="stage"><svg id="scene" viewBox="0 0 620 340" role="img" aria-label="重心を中心に回転する人間モデル">
@@ -37,13 +70,23 @@
 <path id="flightArc" d="M390 239Q302 62 214 239" fill="none" stroke="#84b6c0" stroke-width="2" opacity=".55" stroke-dasharray="4 7"/>
 <ellipse id="shadow" cx="390" cy="292" rx="28" ry="5" fill="#08202c" opacity=".72"/>
 <path d="M193 295H235" stroke="#45cfac" stroke-width="3" stroke-linecap="round"/><text x="214" y="319" text-anchor="middle" fill="#cce9ea" font-size="14">着地</text><text x="390" y="319" text-anchor="middle" fill="#cce9ea" font-size="14">踏切</text>
-<g id="body" stroke-linecap="round" stroke-linejoin="round"><path id="farLeg" stroke="#729aa5" stroke-width="12" fill="none"/><path id="farArm" stroke="#729aa5" stroke-width="8" fill="none"/><path id="torso" stroke="#75e0c6" stroke-width="17" fill="none"/><path id="leg" stroke="#e2f4f4" stroke-width="12" fill="none"/><path id="arm" stroke="#e2f4f4" stroke-width="8" fill="none"/><circle id="head" fill="#f6cfac" r="11"/><circle id="eye" fill="#193246" r="1.9"/><circle r="3.7" fill="#ffa876" stroke="#102d3c" stroke-width="1.2"/></g>
+<g id="body" stroke-linecap="round" stroke-linejoin="round">
+<g id="farLimbs" fill="#536d82" stroke="#153246" stroke-width=".9"><path id="farLeg"/><path id="farShoe" fill="#8098a9"/><path id="farArm" fill="#af7659"/></g>
+<path id="torso" fill="#55c4a8" stroke="#12384a" stroke-width="1"/>
+<path id="jersey" fill="none" stroke="#b6efe0" stroke-width="1.9"/>
+<path id="leg" fill="#334d72" stroke="#142f47" stroke-width="1"/>
+<path id="legSeam" fill="none" stroke="#89a3c3" stroke-width="1"/>
+<path id="shoe" fill="#edf3f8" stroke="#283c57" stroke-width="1"/>
+<path id="sleeve" fill="#78e0bf" stroke="#245366" stroke-width=".9"/>
+<path id="arm" fill="#e9ac82" stroke="#8b5b47" stroke-width=".8"/>
+<g id="head"><path d="M-7 5L-5 13 2 14 3 7Z" fill="#da976f"/><path d="M-8 5C-13-1-11-9-5-12 1-15 9-11 10-5L10-1 13 2 10 3 10 7Q8 11 3 11L-4 8Z" fill="#f0ba94" stroke="#725343" stroke-width=".8"/><path d="M-8 5C-12 1-12-6-8-10Q-5-15 2-13 9-13 10-6L7-4 6-9 2-5-3-6-5-1-7 1-6 7Z" fill="#252d39"/><path d="M-3 1Q-6-1-6 2T-2 5" fill="none" stroke="#be8060" stroke-width=".9"/><path d="M6-2h2M7 6h2" fill="none" stroke="#513f38" stroke-width="1"/></g>
+<circle r="3.7" fill="#ffa876" stroke="#102d3c" stroke-width="1.2"/></g>
 </svg><span class="stage-label" id="phase">準備</span></div>
 <div class="controls">
 <div class="power"><div class="power-head"><strong>ジャンプ力</strong><output id="powerValue">0%</output></div>
 <div id="powerGauge" class="power-track" role="meter" aria-label="ジャンプ力" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="powerFill"></div></div>
 <div class="axis"><span>弱い</span><span>強い・ダブルに挑戦</span></div></div>
-<div class="actions"><button id="launch">ジャンプ</button><button id="demo">お手本：1回転</button><button id="demoDouble">お手本：2回転</button><select id="speed" aria-label="再生速度"><option value="1" selected>実時間</option><option value=".42">ゆっくり</option></select></div>
+<div class="actions"><button id="launch">ジャンプ</button><button id="replay" disabled>直前のリプレイ</button><select id="speed" aria-label="再生速度"><option value="1" selected>実時間</option><option value=".42">ゆっくり</option></select><div class="demo-actions"><button id="demo">お手本：1回転</button><button id="demoDouble">お手本：2回転</button></div></div>
 <button id="tuck" aria-pressed="false">押している間だけ丸める</button>
 <p class="hint">PC：マウスかスペースキーを長押し。スマホ：ボタンを長押し。離すと伸展します。</p>
 <div class="status" id="feedback" role="status"><strong>動くゲージを見て「ジャンプ」</strong><span>押した瞬間の強さでジャンプ高が決まります。</span></div></div></section>
@@ -100,27 +143,44 @@ function sweep(elapsed){
 <script id="ui">
 const $=s=>document.getElementById(s);
 let s=makeState(),mode='ready',pointer=null,key=false,acc=0,last=null,previewPose=0,chargeTime=0,jump=null,timing=null;
+let frames=[],trial=null,replayTime=0,replayIndex=0,replayPaused=false;
 const path=(...p)=>p.map((a,i)=>[i?'L':'M',...a].join(' ')).join(' ');
 const joint=(p,l,a)=>[p[0]+l*Math.sin(a),p[1]+l*Math.cos(a)];
-const offset=p=>[p[0]-4,p[1]+2];
+const offset=([x,y])=>[x-4,y+2];
+const mix=(a,b,f)=>a.map((v,i)=>v+(b[i]-v)*f);
+function fitted(points,widths){
+ const pairs=points.map((v,i)=>{
+  const a=points[Math.max(0,i-1)],b=points[Math.min(points.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1];
+  const m=Math.hypot(dx,dy)||1,w=widths[i]/m;
+  return [[v[0]-dy*w,v[1]+dx*w],[v[0]+dy*w,v[1]-dx*w]];
+ });
+ return path(...pairs.map(p=>p[0]),...pairs.map(p=>p[1]).reverse())+' Z';
+}
 function body(p){
- const hip=[0,0],shoulder=joint(hip,31,Math.PI-.51*p),head=joint(shoulder,19,Math.PI-.38*p);
- const thigh=.04+1.98*p,knee=joint(hip,24,thigh),ankle=joint(knee,24,thigh-.12-2.25*p);
- const toe=[ankle[0]+10,ankle[1]+2],elbow=joint(shoulder,16,.13+1.23*p),hand=joint(elbow,17,.6+1.6*p);
- // Center the illustration around a weighted estimate of segment positions.
- const cx=(hip[0]*3+shoulder[0]+head[0]+knee[0]+ankle[0]+hand[0]*.3)/7.3;
- const cy=(hip[1]*3+shoulder[1]+head[1]+knee[1]+ankle[1]+hand[1]*.3)/7.3;
- const c=([x,y])=>[x-cx,y-cy];
- $('torso').setAttribute('d',path(c(hip),c(shoulder)));
- $('leg').setAttribute('d',path(c(hip),c(knee),c(ankle),c(toe)));
- $('arm').setAttribute('d',path(c(shoulder),c(elbow),c(hand)));
- $('farLeg').setAttribute('d',path(...[hip,knee,ankle,toe].map(a=>c(offset(a)))));
- $('farArm').setAttribute('d',path(...[shoulder,elbow,hand].map(a=>c(offset(a)))));
- for(const [id,x,y]of [['head',...c(head)],['eye',...c([head[0]+7,head[1]-1])]]){$(id).setAttribute('cx',x);$(id).setAttribute('cy',y);}
+ const hip=[0,0],lean=.51*p,shoulder=joint(hip,31,Math.PI-lean),head=joint(shoulder,17,Math.PI-.38*p);
+ const thigh=.04+1.98*p,shank=thigh-.12-2.25*p,knee=joint(hip,24,thigh),ankle=joint(knee,24,shank);
+ const heel=joint(ankle,4,shank-Math.PI/2),toe=joint(ankle,11,shank+Math.PI/2);
+ const elbow=joint(shoulder,16,.13+1.23*p),wrist=joint(elbow,14,.60+1.60*p),finger=joint(wrist,5,.60+1.60*p);
+ const cx=(hip[0]*3+shoulder[0]+head[0]+knee[0]+ankle[0]+wrist[0]*.3)/7.3;
+ const cy=(hip[1]*3+shoulder[1]+head[1]+knee[1]+ankle[1]+wrist[1]*.3)/7.3;
+ const c=([x,y])=>[x-cx,y-cy],d=(id,shape)=>$(id).setAttribute('d',shape);
+ const piece=(id,points,widths,far=false)=>d(id,fitted(points.map(a=>c(far?offset(a):a)),widths));
+ const torso=[joint(shoulder,3,Math.PI-lean),shoulder,mix(shoulder,hip,.45),mix(shoulder,hip,.73),hip,joint(hip,4,0)];
+ const leg=[hip,mix(hip,knee,.27),knee,mix(knee,ankle,.42),ankle];
+ const foot=[heel,ankle,toe];
+ piece('farLeg',leg,[6,5.8,4.2,4.1,2.7],true);piece('farShoe',foot,[2.5,3.7,2.3],true);
+ piece('farArm',[shoulder,elbow,wrist,finger],[4.3,3.2,2.3,1.3],true);
+ piece('torso',torso,[3,8.1,8.8,6.1,7.3,4.7]);
+ d('jersey',path(c(joint(mix(shoulder,hip,.18),6,Math.PI/2-lean)),c(joint(mix(shoulder,hip,.7),4,Math.PI/2-lean))));
+ piece('leg',leg,[6.5,6.2,4.6,4.5,2.7]);piece('shoe',foot,[2.7,4.2,2.4]);
+ d('legSeam',path(...leg.slice(1).map(a=>c([a[0]+1.5,a[1]]))));
+ piece('arm',[mix(shoulder,elbow,.33),mix(shoulder,elbow,.68),elbow,mix(elbow,wrist,.28),wrist,finger],[4,3.7,3.1,3.05,2.1,1.4]);
+ piece('sleeve',[shoulder,mix(shoulder,elbow,.28),mix(shoulder,elbow,.47)],[4.5,5.3,4.3]);
+ const [hx,hy]=c(head);$('head').setAttribute('transform',`translate(${hx} ${hy}) rotate(${p*12})`);
 }
 const held=()=>pointer!==null||key;
 function show(){
- const playing=mode==='play'||mode==='demo',u=jump?s.t/jump.T:0,p=mode==='ready'?previewPose:s.pose;
+ const replaying=mode==='replay',playing=mode==='play'||mode==='demo'||replaying,u=jump?s.t/jump.T:0,p=mode==='ready'?previewPose:s.pose;
  const rise=jump?Math.max(0,jump.v*s.t-.5*G*s.t*s.t):0;
  const scale=135/launchFor(1).height,x=390-176*u,y=239-scale*rise,degrees=radToDeg(s.angle);
  const displayedPower=Math.round(sweep(chargeTime)*100)/100;
@@ -137,33 +197,67 @@ function show(){
  $('pose').textContent=Math.round(p*100)+'%';$('inertia').textContent=$('stageInertia').textContent=I(p).toFixed(1);
  $('omega').textContent=playing?Math.round(radToDeg(L/I(p))):0;
  $('angle').textContent=Math.round(degrees)+'°';$('bar').style.width=(u*100)+'%';
- $('phase').textContent=mode==='ready'?'準備':mode==='done'?'着地':mode==='demo'?'お手本':p>.5?'空中・屈曲':'空中';
- $('tuck').setAttribute('aria-pressed',String(mode==='demo'?demoPose(s.t,timing)===1:held()));
- $('tuck').textContent=(mode==='demo'?demoPose(s.t,timing)===1:held())?'丸める ｜ 離すと伸展':'押している間だけ丸める';
+ $('phase').textContent=mode==='ready'?'準備':mode==='done'?'着地':replaying?(replayPaused?'リプレイ停止中':'リプレイ'):mode==='demo'?'お手本':p>.5?'空中・屈曲':'空中';
+ const tucked=replaying?Boolean(s.tucked):mode==='demo'?demoPose(s.t,timing)===1:held();
+ $('tuck').setAttribute('aria-pressed',String(tucked));
+ $('tuck').textContent=replaying?(tucked?'記録：屈曲':'記録：伸展'):tucked?'丸める ｜ 離すと伸展':'押している間だけ丸める';
 }
 function feedback(title,detail){$('feedback').replaceChildren(Object.assign(document.createElement('strong'),{textContent:title}),Object.assign(document.createElement('span'),{textContent:detail}));}
+const captions={S:'見事な着地！',A:'安定した着地',B:'あと一歩',C:'もう一度チャレンジ'};
+function renderGrade(grade){
+ $('gradeCard').dataset.grade=grade||'pending';
+ $('gradeLetter').textContent=grade||'—';
+ $('gradeCaption').textContent=grade?captions[grade]:'着地すると評価が出ます';
+}
 function begin(turns=0){
- if(mode==='play'||mode==='demo')return;
+ if(mode==='play'||mode==='demo'||mode==='replay')return;
  if(turns){({jump,timing}=planDemo(turns));}else{jump=launchFor(Math.round(sweep(chargeTime)*100)/100);timing=null;}
  mode=turns?'demo':'play';s=makeState();acc=0;last=null;pointer=null;key=false;previewPose=0;
- for(const id of ['launch','demo','demoDouble'])$(id).disabled=true;
- delete $('feedback').dataset.grade;
+ frames=[{...s,tucked:false}];
+ for(const id of ['launch','demo','demoDouble','replay'])$(id).disabled=true;
+ delete $('feedback').dataset.grade;renderGrade(null);
  feedback(turns?`お手本を再生中：${turns}回転`:'飛行中',turns?'丸める・伸ばすタイミングを見てみましょう。':'長押しで丸め、着地より早めに離して伸ばしましょう。');
  show();
+}
+function endFlight(){
+ mode='done';pointer=null;key=false;chargeTime=0;
+ for(const id of ['launch','demo','demoDouble','replay'])$(id).disabled=false;
+ $('launch').textContent='もう一度ジャンプ';$('replay').textContent='直前のリプレイ';$('tuck').disabled=false;
+ $('feedback').dataset.grade=trial.grade;renderGrade(trial.grade);
+ feedback(trial.title,trial.detail);
+}
+function startReplay(){
+ if(mode==='replay'){
+  replayPaused=!replayPaused;
+  $('replay').textContent=replayPaused?'リプレイ再開':'リプレイ一時停止';
+  show();return;
+ }
+ if(!trial||mode!=='done')return;
+ mode='replay';replayTime=0;replayIndex=0;replayPaused=false;last=null;
+ jump=trial.jump;s=trial.frames[0];pointer=null;key=false;
+ for(const id of ['launch','demo','demoDouble','tuck'])$(id).disabled=true;
+ $('replay').textContent='リプレイ一時停止';show();
 }
 function tick(now){
  const dt=last===null?0:Math.min(.06,(now-last)/1000);last=now;
  if(mode==='play'||mode==='demo'){
   acc+=dt*Number($('speed').value);
-  while(acc>=STEP&&s.t<jump.T){advance(s,mode==='demo'?demoPose(s.t,timing):(held()?1:0),jump.T);acc-=STEP;}
+  while(acc>=STEP&&s.t<jump.T){
+   const tucked=mode==='demo'?demoPose(s.t,timing):(held()?1:0);
+   advance(s,tucked,jump.T);acc-=STEP;frames.push({...s,tucked:Boolean(tucked)});
+  }
   if(s.t>=jump.T){
-   mode='done';pointer=null;key=false;chargeTime=0;
-   for(const id of ['launch','demo','demoDouble'])$(id).disabled=false;
-   $('launch').textContent='もう一度ジャンプ';
    const {grade,turns,angle,delta,hint}=judge(s);
-   $('feedback').dataset.grade=grade;
-   feedback(`${grade}評価 ｜ ${angle.toFixed(1)}°（${turns}回転との差 ${Math.abs(delta).toFixed(1)}°）`,
-    `着地時の屈曲 ${Math.round(s.pose*100)}%・ジャンプ力 ${Math.round(jump.power*100)}%。${hint}`);
+   const title=`着地評価 ${grade} ｜ ${angle.toFixed(1)}°（${turns}回転との差 ${Math.abs(delta).toFixed(1)}°）`;
+   const detail=`着地時の屈曲 ${Math.round(s.pose*100)}%・ジャンプ力 ${Math.round(jump.power*100)}%。${hint}`;
+   trial={jump,frames,grade,title,detail};endFlight();
+  }
+ }else if(mode==='replay'){
+  if(!replayPaused){
+   replayTime=Math.min(jump.T,replayTime+dt*Number($('speed').value));
+   while(replayIndex+1<trial.frames.length&&trial.frames[replayIndex+1].t<=replayTime)replayIndex++;
+   s=trial.frames[replayIndex];
+   if(replayTime>=jump.T)endFlight();
   }
  }else{
   chargeTime=(chargeTime+dt)%CHARGE_CYCLE;
@@ -173,6 +267,7 @@ function tick(now){
  }
  show();requestAnimationFrame(tick);
 }
+$('replay').addEventListener('click',startReplay);
 $('launch').addEventListener('click',()=>begin());$('demo').addEventListener('click',()=>begin(1));$('demoDouble').addEventListener('click',()=>begin(2));
 const control=$('tuck');
 control.addEventListener('contextmenu',e=>e.preventDefault());
