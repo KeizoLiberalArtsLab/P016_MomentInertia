@@ -14,7 +14,7 @@
 .power-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
 #powerValue{font-weight:750;color:#116f60;font-variant-numeric:tabular-nums}
 .power-track{height:12px;border-radius:8px;background:#d5e7e4;overflow:hidden}
-#powerFill{height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#2c9a89,#127364)}
+#powerFill{height:100%;width:100%;clip-path:inset(0 100% 0 0);background:linear-gradient(90deg,#278653 0%,#70a544 35%,#edb83c 63%,#e67437 82%,#c7383a 100%)}
 .power .axis{margin-top:4px}.actions .demo{font-size:.88rem}
 .rubric{margin-top:12px;font-size:.82rem;color:#426170;line-height:1.55}.rubric summary{cursor:pointer;font-weight:700}
 .rubric table{border-collapse:collapse;width:100%;text-align:left}.rubric td,.rubric th{padding:.25rem .2rem;border-bottom:1px solid #dce9e9}
@@ -22,7 +22,7 @@
 .university-logo{display:block;width:clamp(110px,18vw,160px);height:auto;max-width:40%;flex-shrink:0}
 .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .actions>*{min-width:0;font-size:.88rem;padding:9px 5px}
-.actions .demo-actions{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0}
+.demo-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.demo-actions button{min-width:0;font-size:.88rem;padding:9px 5px}
 @media(max-width:450px){.actions{grid-template-columns:repeat(2,minmax(0,1fr))}.actions select{grid-column:1/-1}}
 #replay:not(:disabled){color:#174b64;border-color:#a6c6d1;background:#e8f2f6}
 #replay:disabled{cursor:default}
@@ -113,9 +113,10 @@
 <div class="power"><div class="power-head"><strong>ジャンプ力</strong><output id="powerValue">0%</output></div>
 <div id="powerGauge" class="power-track" role="meter" aria-label="ジャンプ力" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="powerFill"></div></div>
 <div class="axis"><span>弱い</span><span>強い・ダブルに挑戦</span></div></div>
-<div class="actions"><button id="launch">ジャンプ</button><button id="replay" disabled>直前のリプレイ</button><select id="speed" aria-label="再生速度"><option value="1" selected>実時間</option><option value=".42">ゆっくり</option></select><div class="demo-actions"><button id="demo">お手本：1回転</button><button id="demoDouble">お手本：2回転</button></div></div>
+<div class="actions"><button id="launch">ジャンプ</button><button id="replay" disabled>直前のリプレイ</button><select id="speed" aria-label="再生速度"><option value="1" selected>実時間</option><option value=".42">ゆっくり</option></select></div>
 <button id="tuck" aria-pressed="false">押している間だけ丸める</button>
 <p class="hint">PC：マウスかスペースキーを長押し。スマホ：ボタンを長押し。離すと伸展します。</p>
+<div class="demo-actions"><button id="demo">お手本：1回転</button><button id="demoDouble">お手本：2回転</button></div>
 </div></section>
 <aside class="card panel"><h2>姿勢と回転</h2><dl class="metrics">
 <div><dt>身体屈曲</dt><dd id="pose">0%</dd></div>
@@ -235,7 +236,7 @@ function show(){
  $('height').textContent=jump?jump.height.toFixed(2):'—';
  $('airtime').textContent=jump?jump.T.toFixed(2):'—';
  const power=Math.round((playing?jump.power:displayedPower)*100);
- $('powerValue').textContent=power+'%';$('powerFill').style.transform=`scaleX(${power/100})`;
+ $('powerValue').textContent=power+'%';$('powerFill').style.clipPath=`inset(0 ${100-power}% 0 0)`;
  $('powerGauge').setAttribute('aria-valuenow',power);
  $('powerGauge').setAttribute('aria-valuetext',power+'%'+(playing?'（確定）':''));
  $('body').setAttribute('transform',`translate(${x} ${y}) rotate(${-degrees}) scale(${ATHLETE_SCALE})`);body(p);
