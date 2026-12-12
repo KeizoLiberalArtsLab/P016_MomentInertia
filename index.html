@@ -51,22 +51,30 @@
 .spark3{bottom:16%;right:21%;animation-delay:.35s!important}.spark4{bottom:14%;left:16%;animation-delay:.1s!important}
 @keyframes glint{0%,100%{transform:scale(.78) rotate(0);opacity:.57}50%{transform:scale(1.4) rotate(16deg);opacity:1}}
 @media(prefers-reduced-motion:reduce){.grade-card[data-grade="S"] .sparkle{animation:none}}
-@media(min-width:691px){.grid{grid-template-rows:max-content 1fr}.grid>#gradeCard{grid-area:1 / 1 / 2 / 2}.grid>.panel{grid-row:2}.grid>section:not(#gradeCard){grid-row:1 / 3;grid-column:2}}
-@media(max-width:690px){.grade-card{padding:9px}.grade-visual{min-height:52px}#gradeLetter{font-size:3rem}.grade-card h2,#gradeCaption{font-size:.79rem}}
+
+
+.stage .grade-card{position:absolute;z-index:1;top:49%;left:3%;width:min(24%,154px);transform:translateY(-50%);padding:7px;pointer-events:none;border-radius:12px}
+.stage .grade-card[data-grade="pending"]{background:#173a4b;color:#c2d8dd;border-color:#3b6674}
+.stage .grade-visual{min-height:0}
+.stage #gradeLetter{font-size:clamp(2rem,6.5vw,4.4rem);line-height:1.12}
+.stage .grade-card h2,.stage #gradeCaption{font-size:clamp(.69rem,1.5vw,.85rem);line-height:1.3;letter-spacing:0}
+.stage .sparkle{font-size:clamp(.72rem,1.8vw,1.15rem)}
+.stage .spark1{left:2%}.stage .spark2{right:1%}.stage .spark3{right:4%}.stage .spark4{left:3%}
+@media(max-width:450px){.stage .grade-card{padding:5px 2px}.stage #gradeLetter{font-size:2.1rem}.stage .miss-ripple{width:30px;height:4px;bottom:1px}}
 </style></head>
 <body><main><header><div class="brandbar"><div class="brand">PHYSICS PLAYGROUND / 16</div><img class="university-logo" src="assets/hokusho-university.png" width="2172" height="724" alt="北翔大学 HOKUSHO UNIVERSITY"></div><h1>バックフリップ・ラボ</h1><p>ジャンプ力を決め、空中で身体を丸めてから伸ばそう。高いジャンプでは2回転にも挑戦できます。</p></header>
 <div class="grid">
-<section id="gradeCard" class="card grade-card" data-grade="pending" aria-label="着地評価" aria-live="polite" aria-atomic="true">
+<section class="card" aria-label="バックフリップの操作">
+<div class="stage-inertia"><span>慣性モーメント</span><div><strong id="stageInertia">10.5</strong> <span class="stage-unit">kg·m²</span></div></div>
+<div class="stage"><section id="gradeCard" class="card grade-card" data-grade="pending" aria-label="着地評価" aria-live="polite" aria-atomic="true">
  <h2>着地評価</h2>
  <div class="grade-visual">
   <span class="sparkle spark1" aria-hidden="true">✦</span><span class="sparkle spark2" aria-hidden="true">✧</span><span class="sparkle spark3" aria-hidden="true">✦</span><span class="sparkle spark4" aria-hidden="true">✧</span>
   <span class="miss-ripple" aria-hidden="true"></span><strong id="gradeLetter">—</strong>
  </div>
- <p id="gradeCaption">着地すると評価が出ます</p>
+ <p id="gradeCaption">結果待ち</p>
 </section>
-<section class="card" aria-label="バックフリップの操作">
-<div class="stage-inertia"><span>慣性モーメント</span><div><strong id="stageInertia">10.5</strong> <span class="stage-unit">kg·m²</span></div></div>
-<div class="stage"><svg id="scene" viewBox="0 0 620 340" role="img" aria-label="重心を中心に回転する人間モデル">
+<svg id="scene" viewBox="0 0 620 340" role="img" aria-label="重心を中心に回転する人間モデル">
 <defs><pattern id="grid" width="31" height="31" patternUnits="userSpaceOnUse"><path d="M31 0H0V31" fill="none" stroke="#315464" opacity=".53"/></pattern></defs>
 <rect width="620" height="340" fill="url(#grid)"/><path d="M0 290H620V340H0Z" fill="#14394a"/><path d="M0 290H620" stroke="#5c8a93" stroke-width="2"/>
 <path id="flightArc" d="M390 239Q302 62 214 239" fill="none" stroke="#84b6c0" stroke-width="2" opacity=".55" stroke-dasharray="4 7"/>
@@ -208,7 +216,7 @@ const captions={S:'見事な着地！',A:'安定した着地',B:'あと一歩',C
 function renderGrade(grade){
  $('gradeCard').dataset.grade=grade||'pending';
  $('gradeLetter').textContent=grade||'—';
- $('gradeCaption').textContent=grade?captions[grade]:'着地すると評価が出ます';
+ $('gradeCaption').textContent=grade?captions[grade]:'結果待ち';
 }
 function begin(turns=0){
  if(mode==='play'||mode==='demo'||mode==='replay')return;
