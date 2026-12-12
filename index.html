@@ -170,6 +170,7 @@ function sweep(elapsed){
 </script>
 <script id="ui">
 const $=s=>document.getElementById(s);
+const ATHLETE_SCALE=1.5, GROUND_PIVOT=290-51*ATHLETE_SCALE, MAX_DISPLAY_RISE=91;
 let s=makeState(),mode='ready',pointer=null,key=false,acc=0,last=null,previewPose=0,chargeTime=0,jump=null,timing=null;
 let frames=[],trial=null,replayTime=0,replayIndex=0,replayPaused=false;
 let spriteReady=false,spriteFrame=-1;
@@ -226,17 +227,18 @@ const held=()=>pointer!==null||key;
 function show(){
  const replaying=mode==='replay',playing=mode==='play'||mode==='demo'||replaying,u=jump?s.t/jump.T:0,p=mode==='ready'?previewPose:s.pose;
  const rise=jump?Math.max(0,jump.v*s.t-.5*G*s.t*s.t):0;
- const scale=135/launchFor(1).height,x=390-176*u,y=239-scale*rise,degrees=radToDeg(s.angle);
+ // Reserve room for the larger illustration and top meter without changing the simulated jump.
+ const scale=MAX_DISPLAY_RISE/launchFor(1).height,x=390-176*u,y=GROUND_PIVOT-scale*rise,degrees=radToDeg(s.angle);
  const displayedPower=Math.round(sweep(chargeTime)*100)/100;
  const planned=jump??launchFor(displayedPower);
- $('flightArc').setAttribute('d',`M390 239Q302 ${239-2*scale*planned.height} 214 239`);
+ $('flightArc').setAttribute('d',`M390 ${GROUND_PIVOT}Q302 ${GROUND_PIVOT-2*scale*planned.height} 214 ${GROUND_PIVOT}`);
  $('height').textContent=jump?jump.height.toFixed(2):'—';
  $('airtime').textContent=jump?jump.T.toFixed(2):'—';
  const power=Math.round((playing?jump.power:displayedPower)*100);
  $('powerValue').textContent=power+'%';$('powerFill').style.transform=`scaleX(${power/100})`;
  $('powerGauge').setAttribute('aria-valuenow',power);
  $('powerGauge').setAttribute('aria-valuetext',power+'%'+(playing?'（確定）':''));
- $('body').setAttribute('transform',`translate(${x} ${y}) rotate(${-degrees})`);body(p);
+ $('body').setAttribute('transform',`translate(${x} ${y}) rotate(${-degrees}) scale(${ATHLETE_SCALE})`);body(p);
  $('shadow').setAttribute('cx',x);$('shadow').setAttribute('rx',28-56*u*(1-u));
  const inertia=I(p);
  $('pose').textContent=Math.round(p*100)+'%';$('inertia').textContent=$('stageInertia').textContent=inertia.toFixed(1);
