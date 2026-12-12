@@ -86,9 +86,9 @@ function planDemo(turns){
  }
  return {jump,timing:{start,end:(lo+hi)/2}};
 }
-const CHARGE_RISE=1.4,CHARGE_CYCLE=1.6;
+const CHARGE_CYCLE=1.4;
 function sweep(elapsed){
- return Math.min(1,(elapsed%CHARGE_CYCLE)/CHARGE_RISE);
+ return (elapsed%CHARGE_CYCLE)/CHARGE_CYCLE;
 }
 </script>
 <script id="ui">
