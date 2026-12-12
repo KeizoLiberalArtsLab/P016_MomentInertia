@@ -18,9 +18,6 @@
 .power .axis{margin-top:4px}.actions .demo{font-size:.88rem}
 .rubric{margin-top:12px;font-size:.82rem;color:#426170;line-height:1.55}.rubric summary{cursor:pointer;font-weight:700}
 .rubric table{border-collapse:collapse;width:100%;text-align:left}.rubric td,.rubric th{padding:.25rem .2rem;border-bottom:1px solid #dce9e9}
-.stage-inertia{display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem .75rem;padding:8px 16px;border-bottom:1px solid #d9e5e8;color:#214456;font-size:.92rem;font-weight:700;background:#edf7f4}
-.stage-inertia strong{font-size:1.35rem;color:#117061;font-variant-numeric:tabular-nums;display:inline-block;min-width:2.5ch}
-.stage-unit{font-size:.83rem;color:#436374}
 .brandbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .university-logo{display:block;width:clamp(110px,18vw,160px);height:auto;max-width:40%;flex-shrink:0}
 .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
@@ -65,7 +62,6 @@
 <body><main><header><div class="brandbar"><div class="brand">PHYSICS PLAYGROUND / 16</div><img class="university-logo" src="assets/hokusho-university.png" width="2172" height="724" alt="北翔大学 HOKUSHO UNIVERSITY"></div><h1>バックフリップ・ラボ</h1><p>ジャンプ力を決め、空中で身体を丸めてから伸ばそう。高いジャンプでは2回転にも挑戦できます。</p></header>
 <div class="grid">
 <section class="card" aria-label="バックフリップの操作">
-<div class="stage-inertia"><span>慣性モーメント</span><div><strong id="stageInertia">10.5</strong> <span class="stage-unit">kg·m²</span></div></div>
 <div class="stage"><section id="gradeCard" class="card grade-card" data-grade="pending" aria-label="着地評価" aria-live="polite" aria-atomic="true">
  <h2>着地評価</h2>
  <div class="grade-visual">
@@ -91,6 +87,11 @@
 <path id="arm" fill="#e9ac82" stroke="#8b5b47" stroke-width=".8"/>
 <g id="head"><path d="M-7 5L-5 13 2 14 3 7Z" fill="#da976f"/><path d="M-8 5C-13-1-11-9-5-12 1-15 9-11 10-5L10-1 13 2 10 3 10 7Q8 11 3 11L-4 8Z" fill="#f0ba94" stroke="#725343" stroke-width=".8"/><path d="M-8 5C-12 1-12-6-8-10Q-5-15 2-13 9-13 10-6L7-4 6-9 2-5-3-6-5-1-7 1-6 7Z" fill="#252d39"/><path d="M-3 1Q-6-1-6 2T-2 5" fill="none" stroke="#be8060" stroke-width=".9"/><path d="M6-2h2M7 6h2" fill="none" stroke="#513f38" stroke-width="1"/></g>
 <circle r="3.7" fill="#ffa876" stroke="#102d3c" stroke-width="1.2"/></g>
+<g id="inertiaTag" transform="translate(390 174)" pointer-events="none">
+ <rect x="-55" y="-37" width="110" height="37" rx="8" fill="#173a4b" stroke="#5b9691"/>
+ <text x="0" y="-23" text-anchor="middle" fill="#d0eae8" font-size="11" font-weight="650">慣性モーメント</text>
+ <text x="0" y="-7" text-anchor="middle" fill="#fff" font-size="17" font-weight="760"><tspan id="stageInertia">10.5</tspan><tspan font-size="11"> kg·m²</tspan></text>
+</g>
 </svg><span class="stage-label" id="phase">準備</span></div>
 <div class="controls">
 <div class="power"><div class="power-head"><strong>ジャンプ力</strong><output id="powerValue">0%</output></div>
@@ -203,11 +204,17 @@ function show(){
  $('powerGauge').setAttribute('aria-valuenow',power);
  $('powerGauge').setAttribute('aria-valuetext',power+'%'+(playing?'（確定）':''));
  $('body').setAttribute('transform',`translate(${x} ${y}) rotate(${-degrees})`);body(p);
+ // Keep the number upright above the figure rather than rotating it with the body.
+ const b=$('body').getBBox(),angle=-s.angle,si=Math.sin(angle),co=Math.cos(angle);
+ const top=Math.min(b.x*si,(b.x+b.width)*si)+Math.min(b.y*co,(b.y+b.height)*co);
+ const tagX=Math.max(226,x),tagY=Math.max(40,y+top-8);
+ $('inertiaTag').setAttribute('transform',`translate(${tagX} ${tagY})`);
  $('shadow').setAttribute('cx',x);$('shadow').setAttribute('rx',28-56*u*(1-u));
  $('pose').textContent=Math.round(p*100)+'%';$('inertia').textContent=$('stageInertia').textContent=I(p).toFixed(1);
  $('omega').textContent=playing?Math.round(radToDeg(L/I(p))):0;
  $('angle').textContent=Math.round(degrees)+'°';$('bar').style.width=(u*100)+'%';
- $('phase').textContent=mode==='ready'?'準備':mode==='done'?'着地':replaying?(replayPaused?'リプレイ停止中':'リプレイ'):mode==='demo'?'お手本':p>.5?'空中・屈曲':'空中';
+ $('phase').hidden=mode==='done';
+ $('phase').textContent=mode==='done'?'':mode==='ready'?'準備':replaying?(replayPaused?'リプレイ停止中':'リプレイ'):mode==='demo'?'お手本':p>.5?'空中・屈曲':'空中';
  const tucked=replaying?Boolean(s.tucked):mode==='demo'?demoPose(s.t,timing)===1:held();
  $('tuck').setAttribute('aria-pressed',String(tucked));
  $('tuck').textContent=replaying?(tucked?'記録：屈曲':'記録：伸展'):tucked?'丸める ｜ 離すと伸展':'押している間だけ丸める';
