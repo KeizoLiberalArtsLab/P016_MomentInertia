@@ -71,7 +71,7 @@
  <p id="gradeCaption">結果待ち</p>
 </section>
 <svg id="scene" viewBox="0 0 620 340" role="img" aria-label="重心を中心に回転する女性アスリートのモデル">
-<defs><pattern id="grid" width="31" height="31" patternUnits="userSpaceOnUse"><path d="M31 0H0V31" fill="none" stroke="#315464" opacity=".53"/></pattern></defs>
+<defs><clipPath id="inertiaTagClip"><rect x="-65" y="-37" width="130" height="37" rx="8"/></clipPath><pattern id="grid" width="31" height="31" patternUnits="userSpaceOnUse"><path d="M31 0H0V31" fill="none" stroke="#315464" opacity=".53"/></pattern></defs>
 <rect width="620" height="340" fill="url(#grid)"/><path d="M0 290H620V340H0Z" fill="#14394a"/><path d="M0 290H620" stroke="#5c8a93" stroke-width="2"/>
 <path id="flightArc" d="M390 239Q302 62 214 239" fill="none" stroke="#84b6c0" stroke-width="2" opacity=".55" stroke-dasharray="4 7"/>
 <ellipse id="shadow" cx="390" cy="292" rx="28" ry="5" fill="#08202c" opacity=".72"/>
@@ -97,9 +97,11 @@
  </g>
 <circle r="3.7" fill="#ffa876" stroke="#102d3c" stroke-width="1.2"/></g>
 <g id="inertiaTag" transform="translate(310 46)" pointer-events="none">
- <rect x="-55" y="-37" width="110" height="37" rx="8" fill="#173a4b" stroke="#5b9691"/>
- <text x="0" y="-23" text-anchor="middle" fill="#d0eae8" font-size="11" font-weight="650">慣性モーメント</text>
- <text x="0" y="-7" text-anchor="middle" fill="#fff" font-size="17" font-weight="760"><tspan id="stageInertia">10.5</tspan><tspan font-size="11"> kg·m²</tspan></text>
+ <rect x="-65" y="-37" width="130" height="37" rx="8" fill="#a5bac2"/>
+ <rect id="stageInertiaFill" x="-65" y="-37" width="130" height="37" fill="#ffd75c" clip-path="url(#inertiaTagClip)"/>
+ <rect x="-65" y="-37" width="130" height="37" rx="8" fill="none" stroke="#698994"/>
+ <text x="0" y="-23" text-anchor="middle" fill="#183241" font-size="12" font-weight="700">慣性モーメント</text>
+ <text x="0" y="-7" text-anchor="middle" fill="#183241" font-size="17" font-weight="760"><tspan id="stageInertia">10.5</tspan><tspan font-size="11"> kg·m²</tspan></text>
 </g>
 </svg><span class="stage-label" id="phase">準備</span></div>
 <div class="controls">
@@ -214,8 +216,11 @@ function show(){
  $('powerGauge').setAttribute('aria-valuetext',power+'%'+(playing?'（確定）':''));
  $('body').setAttribute('transform',`translate(${x} ${y}) rotate(${-degrees})`);body(p);
  $('shadow').setAttribute('cx',x);$('shadow').setAttribute('rx',28-56*u*(1-u));
- $('pose').textContent=Math.round(p*100)+'%';$('inertia').textContent=$('stageInertia').textContent=I(p).toFixed(1);
- $('omega').textContent=playing?Math.round(radToDeg(L/I(p))):0;
+ const inertia=I(p);
+ $('pose').textContent=Math.round(p*100)+'%';$('inertia').textContent=$('stageInertia').textContent=inertia.toFixed(1);
+ // Zero-based gauge: the fully extended posture (I(0)) sets the right edge.
+ $('stageInertiaFill').setAttribute('width',130*Math.max(0,Math.min(1,inertia/I(0))));
+ $('omega').textContent=playing?Math.round(radToDeg(L/inertia)):0;
  $('angle').textContent=Math.round(degrees)+'°';$('bar').style.width=(u*100)+'%';
  $('phase').hidden=mode==='done';
  $('phase').textContent=mode==='done'?'':mode==='ready'?'準備':replaying?(replayPaused?'リプレイ停止中':'リプレイ'):mode==='demo'?'お手本':p>.5?'空中・屈曲':'空中';
