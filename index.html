@@ -10,11 +10,11 @@
  .grid>section{grid-column:2;grid-row:1}
 }
 
-.power{background:#eef7f5;border:1px solid #d3e6e1;border-radius:12px;padding:9px 12px}
-.power-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
-.power-track{height:12px;border-radius:8px;background:#d5e7e4;overflow:hidden}
-#powerFill{height:100%;width:100%;clip-path:inset(0 100% 0 0);background:linear-gradient(90deg,#278653 0%,#70a544 35%,#edb83c 63%,#e67437 82%,#c7383a 100%)}
-.power .axis{margin-top:4px}.actions .demo{font-size:.88rem}
+.stage .power{position:absolute;z-index:1;top:17%;right:3%;bottom:14%;width:clamp(44px,11%,74px);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;justify-items:center;gap:clamp(2px,.45vw,6px);padding:clamp(3px,.75vw,8px) 2px;border:1px solid #497887;border-radius:10px;background:#102d3cee;color:#e5f4f6;pointer-events:none}
+.power-head{white-space:nowrap;font-size:clamp(.56rem,1.35vw,.8rem);line-height:1.2}
+.power-limit{font-size:clamp(.53rem,1.12vw,.72rem);line-height:1.15;color:#c9dfe4}
+.power-track{width:clamp(10px,2.2vw,18px);height:100%;border-radius:8px;background:#345360;overflow:hidden}
+#powerFill{height:100%;width:100%;clip-path:inset(100% 0 0 0);background:linear-gradient(to top,#278653 0%,#70a544 35%,#edb83c 63%,#e67437 82%,#c7383a 100%)}
 .rubric{margin-top:12px;font-size:.82rem;color:#426170;line-height:1.55}.rubric summary{cursor:pointer;font-weight:700}
 .rubric table{border-collapse:collapse;width:100%;text-align:left}.rubric td,.rubric th{padding:.25rem .2rem;border-bottom:1px solid #dce9e9}
 .brandbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
@@ -136,11 +136,14 @@
  <text x="0" y="-34.5" text-anchor="middle" fill="#183241" font-size="18" font-weight="700">慣性モーメント</text>
  <text x="0" y="-10.5" text-anchor="middle" fill="#183241" font-size="25.5" font-weight="760"><tspan id="stageInertia">10.5</tspan><tspan font-size="16.5"> kg·m²</tspan></text>
 </g>
-</svg><span class="stage-label" id="phase">準備</span></div>
+</svg><span class="stage-label" id="phase">準備</span>
+<div class="power">
+ <strong class="power-head">ジャンプ力</strong>
+ <span class="power-limit" aria-hidden="true">強い</span>
+ <div id="powerGauge" class="power-track" role="meter" aria-label="ジャンプ力" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="powerFill"></div></div>
+ <span class="power-limit" aria-hidden="true">弱い</span>
+</div></div>
 <div class="controls">
-<div class="power"><div class="power-head"><strong>ジャンプ力</strong></div>
-<div id="powerGauge" class="power-track" role="meter" aria-label="ジャンプ力" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="powerFill"></div></div>
-<div class="axis"><span>弱い</span><span>強い・ダブルに挑戦</span></div></div>
 <div class="actions"><button id="launch">ジャンプ</button><button id="replay" disabled>直前のリプレイ</button><div class="flight-review"><label for="flightTimeline">飛行の進み具合</label><input id="flightTimeline" type="range" min="0" max="1000" value="0" disabled><span id="flightTime">—</span></div></div>
 <button id="tuck" aria-pressed="false">押している間だけ丸める</button>
 <p class="hint">PC：マウスかスペースキーを長押し。スマホ：ボタンを長押し。離すと伸展します。</p>
@@ -277,7 +280,7 @@ function show(){
  $('airtime').textContent=jump?jump.T.toFixed(2):'—';
  const powerLocked=playing&&!(replaying&&replayPaused);
  const power=Math.round((powerLocked?jump.power:displayedPower)*100);
- $('powerFill').style.clipPath=`inset(0 ${100-power}% 0 0)`;
+ $('powerFill').style.clipPath=`inset(${100-power}% 0 0 0)`;
  $('powerGauge').setAttribute('aria-valuenow',power);
  $('powerGauge').setAttribute('aria-valuetext',power+'%'+(powerLocked?'（確定）':''));
  $('body').setAttribute('transform',`translate(${x} ${y}) rotate(${-degrees}) scale(${ATHLETE_SCALE})`);body(p);
