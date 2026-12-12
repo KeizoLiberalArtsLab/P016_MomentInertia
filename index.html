@@ -96,7 +96,7 @@
  <path d="M5-3.4q1.3-.7 2.5-.1M5.8-.9h1.6M8 6l1.5-.2" fill="none" stroke="#583c38" stroke-width=".8"/>
  </g>
 <circle r="3.7" fill="#ffa876" stroke="#102d3c" stroke-width="1.2"/></g>
-<g id="inertiaTag" transform="translate(390 174)" pointer-events="none">
+<g id="inertiaTag" transform="translate(310 46)" pointer-events="none">
  <rect x="-55" y="-37" width="110" height="37" rx="8" fill="#173a4b" stroke="#5b9691"/>
  <text x="0" y="-23" text-anchor="middle" fill="#d0eae8" font-size="11" font-weight="650">慣性モーメント</text>
  <text x="0" y="-7" text-anchor="middle" fill="#fff" font-size="17" font-weight="760"><tspan id="stageInertia">10.5</tspan><tspan font-size="11"> kg·m²</tspan></text>
@@ -213,11 +213,6 @@ function show(){
  $('powerGauge').setAttribute('aria-valuenow',power);
  $('powerGauge').setAttribute('aria-valuetext',power+'%'+(playing?'（確定）':''));
  $('body').setAttribute('transform',`translate(${x} ${y}) rotate(${-degrees})`);body(p);
- // Keep the number upright above the figure rather than rotating it with the body.
- const b=$('body').getBBox(),angle=-s.angle,si=Math.sin(angle),co=Math.cos(angle);
- const top=Math.min(b.x*si,(b.x+b.width)*si)+Math.min(b.y*co,(b.y+b.height)*co);
- const tagX=Math.max(226,x),tagY=Math.max(40,y+top-8);
- $('inertiaTag').setAttribute('transform',`translate(${tagX} ${tagY})`);
  $('shadow').setAttribute('cx',x);$('shadow').setAttribute('rx',28-56*u*(1-u));
  $('pose').textContent=Math.round(p*100)+'%';$('inertia').textContent=$('stageInertia').textContent=I(p).toFixed(1);
  $('omega').textContent=playing?Math.round(radToDeg(L/I(p))):0;
