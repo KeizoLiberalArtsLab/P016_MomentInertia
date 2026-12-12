@@ -12,7 +12,6 @@
 
 .power{background:#eef7f5;border:1px solid #d3e6e1;border-radius:12px;padding:9px 12px}
 .power-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
-#powerValue{font-weight:750;color:#116f60;font-variant-numeric:tabular-nums}
 .power-track{height:12px;border-radius:8px;background:#d5e7e4;overflow:hidden}
 #powerFill{height:100%;width:100%;clip-path:inset(0 100% 0 0);background:linear-gradient(90deg,#278653 0%,#70a544 35%,#edb83c 63%,#e67437 82%,#c7383a 100%)}
 .power .axis{margin-top:4px}.actions .demo{font-size:.88rem}
@@ -110,7 +109,7 @@
 </g>
 </svg><span class="stage-label" id="phase">準備</span></div>
 <div class="controls">
-<div class="power"><div class="power-head"><strong>ジャンプ力</strong><output id="powerValue">0%</output></div>
+<div class="power"><div class="power-head"><strong>ジャンプ力</strong></div>
 <div id="powerGauge" class="power-track" role="meter" aria-label="ジャンプ力" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="powerFill"></div></div>
 <div class="axis"><span>弱い</span><span>強い・ダブルに挑戦</span></div></div>
 <div class="actions"><button id="launch">ジャンプ</button><button id="replay" disabled>直前のリプレイ</button><select id="speed" aria-label="再生速度"><option value="1" selected>実時間</option><option value=".42">ゆっくり</option></select></div>
@@ -244,7 +243,7 @@ function show(){
  $('height').textContent=jump?jump.height.toFixed(2):'—';
  $('airtime').textContent=jump?jump.T.toFixed(2):'—';
  const power=Math.round((playing?jump.power:displayedPower)*100);
- $('powerValue').textContent=power+'%';$('powerFill').style.clipPath=`inset(0 ${100-power}% 0 0)`;
+ $('powerFill').style.clipPath=`inset(0 ${100-power}% 0 0)`;
  $('powerGauge').setAttribute('aria-valuenow',power);
  $('powerGauge').setAttribute('aria-valuetext',power+'%'+(playing?'（確定）':''));
  $('body').setAttribute('transform',`translate(${x} ${y}) rotate(${-degrees}) scale(${ATHLETE_SCALE})`);body(p);
