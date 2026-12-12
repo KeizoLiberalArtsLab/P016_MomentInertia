@@ -21,13 +21,13 @@
 .university-logo{display:block;width:clamp(110px,18vw,160px);height:auto;max-width:40%;flex-shrink:0}
 .actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1.6fr)}
 .flight-review{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:6px;color:#315667;line-height:1.25;border:1px solid #c9dbdf;border-radius:10px;background:#f4f8f8}
-.flight-review label{font-weight:700;font-size:.76rem}.flight-review span{white-space:nowrap;font-size:.68rem;font-variant-numeric:tabular-nums}
+.flight-review span{grid-column:1/-1;grid-row:1;justify-self:end;white-space:nowrap;font-size:.68rem;font-variant-numeric:tabular-nums}
 #flightTimeline{grid-column:1/-1;grid-row:2;width:100%;min-width:0;margin:2px 0 0;min-height:24px;accent-color:#117061}
 #flightTimeline:focus-visible{outline:2px solid #168c7b;outline-offset:2px}
 #flightTimeline:disabled{opacity:.55}
 .actions>*{min-width:0;font-size:.88rem;padding:9px 5px}
 .demo-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.9fr);gap:8px}.demo-actions>*{min-width:0;font-size:.88rem;padding:9px 5px}
-@media(max-width:450px){.actions{grid-template-columns:minmax(0,.95fr) minmax(0,1.35fr)}.actions #launch{grid-column:1/-1}.flight-review label{grid-column:1/-1}.flight-review span{grid-column:1/-1;grid-row:3}.demo-actions>*{font-size:.82rem}}
+@media(max-width:450px){.actions{grid-template-columns:minmax(0,.95fr) minmax(0,1.35fr)}.actions #launch{grid-column:1/-1}.demo-actions>*{font-size:.82rem}}
 #replay:not(:disabled){color:#174b64;border-color:#a6c6d1;background:#e8f2f6}
 #replay:disabled{cursor:default}
 .grade-card{position:relative;isolation:isolate;text-align:center;padding:14px 12px 15px;background:#eff4f5;color:#516572;border-color:#d9e5e8}
@@ -144,7 +144,7 @@
  <span class="power-limit" aria-hidden="true">弱い</span>
 </div></div>
 <div class="controls">
-<div class="actions"><button id="launch">ジャンプ</button><button id="replay" disabled>直前のリプレイ</button><div class="flight-review"><label for="flightTimeline">飛行の進み具合</label><input id="flightTimeline" type="range" min="0" max="1000" value="0" disabled><span id="flightTime">—</span></div></div>
+<div class="actions"><button id="launch">ジャンプ</button><button id="replay" disabled>直前のリプレイ</button><div class="flight-review"><input id="flightTimeline" aria-label="飛行の進み具合" type="range" min="0" max="1000" value="0" disabled><span id="flightTime">—</span></div></div>
 <button id="tuck" aria-pressed="false">押している間だけ丸める</button>
 <p class="hint">PC：マウスかスペースキーを長押し。スマホ：ボタンを長押し。離すと伸展します。</p>
 <div class="demo-actions"><button id="demo">お手本：1回転</button><button id="demoDouble">お手本：2回転</button><select id="speed" aria-label="再生速度"><option value="1" selected>実時間</option><option value=".42">ゆっくり</option></select></div>
