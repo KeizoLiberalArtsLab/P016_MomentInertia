@@ -278,7 +278,7 @@ function show(){
  $('flightArc').setAttribute('d',`M390 ${GROUND_PIVOT}Q302 ${GROUND_PIVOT-2*scale*planned.height} 214 ${GROUND_PIVOT}`);
  $('height').textContent=jump?jump.height.toFixed(2):'—';
  $('airtime').textContent=jump?jump.T.toFixed(2):'—';
- const powerLocked=playing&&!(replaying&&replayPaused);
+ const powerLocked=mode!=='ready'&&Boolean(jump);
  const power=Math.round((powerLocked?jump.power:displayedPower)*100);
  $('powerFill').style.clipPath=`inset(${100-power}% 0 0 0)`;
  $('powerGauge').setAttribute('aria-valuenow',power);
@@ -345,6 +345,7 @@ function setReplayPaused(paused){
  $('replay').textContent=paused?'リプレイ再開':'リプレイ一時停止';
 }
 function enterReplay(time,paused){
+ if(mode==='ready')renderGrade(trial.grade);
  mode='replay';jump=trial.jump;pointer=null;key=false;
  seekReplay(time);setReplayPaused(paused);show();
 }
@@ -354,7 +355,7 @@ function startReplay(){
   if(!paused&&replayTime>=jump.T)seekReplay(0);
   setReplayPaused(paused);show();return;
  }
- if(trial&&mode==='done')enterReplay(0,false);
+ if(trial&&(mode==='done'||mode==='ready'))enterReplay(0,false);
 }
 function tick(now){
  const dt=last===null?0:Math.min(.06,(now-last)/1000);last=now;
@@ -371,12 +372,10 @@ function tick(now){
   if(!replayPaused){
    seekReplay(replayTime+dt*Number($('speed').value));
    if(replayTime>=jump.T)endFlight();
-  }else{chargeTime=(chargeTime+dt)%CHARGE_CYCLE;}
- }else{
-  chargeTime=(chargeTime+dt)%CHARGE_CYCLE;
-  if(mode==='ready'){
-   const target=held()?1:0;previewPose=easePose(previewPose,target,dt*4);
   }
+ }else if(mode==='ready'){
+  chargeTime=(chargeTime+dt)%CHARGE_CYCLE;
+  const target=held()?1:0;previewPose=easePose(previewPose,target,dt*4);
  }
  show();requestAnimationFrame(tick);
 }
@@ -385,7 +384,16 @@ $('flightTimeline').addEventListener('input',e=>{
  if(!trial||(mode!=='done'&&mode!=='replay'))return;
  enterReplay(trial.jump.T*Number(e.target.value)/1000,true);
 });
-$('launch').addEventListener('click',()=>begin());$('demo').addEventListener('click',()=>begin(1));$('demoDouble').addEventListener('click',()=>begin(2));
+function launchOrPrepare(){
+ if(mode==='ready'){begin();return;}
+ if(mode!=='done'&&(mode!=='replay'||!replayPaused))return;
+ mode='ready';
+ s=makeState();jump=null;timing=null;chargeTime=0;previewPose=0;last=null;
+ pointer=null;key=false;replayPaused=false;
+ $('launch').textContent='ジャンプ';$('replay').textContent='直前のリプレイ';$('tuck').disabled=false;
+ renderGrade(null);show();
+}
+$('launch').addEventListener('click',launchOrPrepare);$('demo').addEventListener('click',()=>begin(1));$('demoDouble').addEventListener('click',()=>begin(2));
 const control=$('tuck');
 control.addEventListener('contextmenu',e=>e.preventDefault());
 control.addEventListener('pointerdown',e=>{if(e.button!==0||pointer!==null||mode==='demo'||mode==='done')return;e.preventDefault();pointer=e.pointerId;control.setPointerCapture(e.pointerId);control.focus({preventScroll:true});show();});
