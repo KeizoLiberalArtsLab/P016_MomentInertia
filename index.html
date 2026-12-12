@@ -174,7 +174,7 @@
 <p class="note">2次元の学習用モデルです。ジャンプ高は踏切からの重心の上昇量で、ダブルフリップを試せるよう強いジャンプは実際より大きく設定しています。踏切で一定の角運動量を与え、空中では外力による回転の変化を無視します。慣性モーメントは姿勢に応じた仮の値です。着地は所定の時刻での回転角と伸展の度合いで判定し、接地後のバランスは計算しません。実技の指導用ではありません。</p>
 <p class="note">人物素材：<a href="https://grab3d.com/models/characters/female-athlete/">Grab3D Female Athlete</a>（CC0）。3Dモデルから側面表示用の画像を作成。</p></aside></div></main>
 <script id="physics">
-const L=28,G=9.81,FLEXION_RATE=.49/.075,EXTENSION_RATE=.448/.075,STEP=1/240,MAX_FLIGHT=2.10;
+const L=28,G=9.81,FLEXION_RATE=.343/.075,EXTENSION_RATE=.3136/.075,STEP=1/240,MAX_FLIGHT=2.10;
 function easePose(pose,target,dt){
  const rate=target===0?EXTENSION_RATE:FLEXION_RATE;
  return target+(pose-target)*Math.exp(-dt*rate);
@@ -201,7 +201,7 @@ function judge(s){
 }
 const demoPose=(t,timing)=>t>=timing.start&&t<timing.end?1:0;
 function planDemo(turns){
- const jump=launchFor(turns===2?1:.34),start=.10;
+ const jump=launchFor(turns===2?1:.40),start=turns===2?0:.10;
  let lo=start,hi=jump.T;
  for(let i=0;i<20;i++){
   const end=(lo+hi)/2,sim=makeState();
