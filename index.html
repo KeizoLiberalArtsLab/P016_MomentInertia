@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>バックフリップ・ラボ</title>
 <style>
-:root{font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;color:#193246;background:#eef4f6;font-synthesis:none}*{box-sizing:border-box}body{margin:0}main{max-width:1110px;margin:auto;padding:clamp(15px,3vw,34px)}header p{margin:7px 0 20px;color:#436374}.brand{font-size:.8rem;letter-spacing:.14em;font-weight:750;color:#117061}h1{margin:.32rem 0;font-size:clamp(1.65rem,4vw,2.5rem);letter-spacing:-.02em}h2{font-size:1.05rem;margin:.2rem 0 .6rem}.grid{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(245px,1fr);gap:16px;align-items:start}.card{background:#fff;border:1px solid #d9e5e8;border-radius:18px;overflow:hidden}.panel{padding:18px}.stage{position:relative}.stage svg{display:block;width:100%;height:auto;background:#102d3c}.stage-label{position:absolute;top:12px;left:14px;background:#16394a;color:#dbe9ec;border:1px solid #37616a;border-radius:20px;padding:5px 11px;font-size:.82rem}.controls{display:grid;gap:10px;padding:16px}.actions{display:flex;flex-wrap:wrap;gap:8px}.actions>*{flex:1;min-width:max-content}button,select{font:inherit;color:#214456;background:#edf4f5;border:1px solid #c9dbdf;border-radius:10px;padding:9px 12px;cursor:pointer}button:hover{background:#e1eeee}button:focus-visible,select:focus-visible{outline:3px solid #168c7b;outline-offset:3px}button:disabled{opacity:.55;cursor:default}#launch{background:#117061;border-color:#117061;color:#fff;font-weight:750}#tuck{touch-action:none;-webkit-touch-callout:none;user-select:none;background:#173f55;color:#fff;border-color:#173f55;min-height:56px;font-weight:750}#tuck[aria-pressed=true]{background:#a74629;border-color:#a74629}.hint{color:#426170;font-size:.89rem;margin:0;line-height:1.5}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}.metrics>div{padding:10px;background:#eef5f6;border-radius:8px}.metrics dt{font-size:.8rem;color:#3e616e}.metrics dd{margin:1px 0 0;font-weight:760;font-variant-numeric:tabular-nums}.metrics small{color:#426475;font-size:.7rem}.readout{margin:10px 0 0;font-size:.85rem;color:#436374}.progress{height:6px;background:#dce9e9;border-radius:6px;overflow:hidden;margin:14px 0 5px}.bar{height:100%;width:0;background:#168678}.axis{display:flex;justify-content:space-between;color:#416573;font-size:.76rem}.formula{background:#e8f4ef;border-radius:11px;padding:11px 13px;margin-top:15px;line-height:1.6}.formula p{margin:5px 0 0;font-size:.88rem}.note{font-size:.82rem;color:#446471;line-height:1.6;margin:12px 0 0}#demo{font-size:.9rem}select{min-width:0}@media(max-width:690px){.grid{grid-template-columns:1fr;gap:12px}.panel{padding:15px}.controls{padding:12px}.stage-label{top:8px;left:9px;font-size:.72rem}.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.metrics>div{padding:7px}.metrics dt{font-size:.7rem}}@media(max-width:420px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:root{font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;color:#193246;background:#eef4f6;font-synthesis:none}*{box-sizing:border-box}body{margin:0}main{max-width:1110px;margin:auto;padding:clamp(15px,3vw,34px)}header p{margin:7px 0 20px;color:#436374}.brand{font-size:.8rem;letter-spacing:.14em;font-weight:750;color:#117061}h1{margin:.32rem 0;font-size:clamp(1.65rem,4vw,2.5rem);letter-spacing:-.02em}h2{font-size:1.05rem;margin:.2rem 0 .6rem}.grid{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(245px,1fr);gap:16px;align-items:start}.card{background:#fff;border:1px solid #d9e5e8;border-radius:18px;overflow:hidden}.panel{padding:18px}.stage{position:relative}.stage>svg{display:block;width:100%;height:auto;background:#102d3c}.stage-label{position:absolute;top:12px;left:14px;background:#16394a;color:#dbe9ec;border:1px solid #37616a;border-radius:20px;padding:5px 11px;font-size:.82rem}.controls{display:grid;gap:10px;padding:16px}.actions{display:flex;flex-wrap:wrap;gap:8px}.actions>*{flex:1;min-width:max-content}button,select{font:inherit;color:#214456;background:#edf4f5;border:1px solid #c9dbdf;border-radius:10px;padding:9px 12px;cursor:pointer}button:hover{background:#e1eeee}button:focus-visible,select:focus-visible{outline:3px solid #168c7b;outline-offset:3px}button:disabled{opacity:.55;cursor:default}#launch{background:#117061;border-color:#117061;color:#fff;font-weight:750}#tuck{touch-action:none;-webkit-touch-callout:none;user-select:none;background:#173f55;color:#fff;border-color:#173f55;min-height:56px;font-weight:750}#tuck[aria-pressed=true]{background:#a74629;border-color:#a74629}.hint{color:#426170;font-size:.89rem;margin:0;line-height:1.5}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}.metrics>div{padding:10px;background:#eef5f6;border-radius:8px}.metrics dt{font-size:.8rem;color:#3e616e}.metrics dd{margin:1px 0 0;font-weight:760;font-variant-numeric:tabular-nums}.metrics small{color:#426475;font-size:.7rem}.readout{margin:10px 0 0;font-size:.85rem;color:#436374}.progress{height:6px;background:#dce9e9;border-radius:6px;overflow:hidden;margin:14px 0 5px}.bar{height:100%;width:0;background:#168678}.axis{display:flex;justify-content:space-between;color:#416573;font-size:.76rem}.formula{background:#e8f4ef;border-radius:11px;padding:11px 13px;margin-top:15px;line-height:1.6}.formula p{margin:5px 0 0;font-size:.88rem}.note{font-size:.82rem;color:#446471;line-height:1.6;margin:12px 0 0}#demo{font-size:.9rem}select{min-width:0}@media(max-width:690px){.grid{grid-template-columns:1fr;gap:12px}.panel{padding:15px}.controls{padding:12px}.stage-label{top:8px;left:9px;font-size:.72rem}.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.metrics>div{padding:7px}.metrics dt{font-size:.7rem}}@media(max-width:420px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Keep the readouts left of the animation on wide screens. */
 @media(min-width:691px){
@@ -77,6 +77,7 @@
 <ellipse id="shadow" cx="390" cy="292" rx="28" ry="5" fill="#08202c" opacity=".72"/>
 <path d="M193 295H235" stroke="#45cfac" stroke-width="3" stroke-linecap="round"/><text x="214" y="319" text-anchor="middle" fill="#cce9ea" font-size="14">着地</text><text x="390" y="319" text-anchor="middle" fill="#cce9ea" font-size="14">踏切</text>
 <g id="body" stroke-linecap="round" stroke-linejoin="round">
+<g id="athleteFallback">
 <g id="farLimbs" fill="#536d82" stroke="#153246" stroke-width=".9"><path id="farLeg"/><path id="farShoe" fill="#8098a9"/><path id="farArm" fill="#af7659"/></g>
 <path id="torso" fill="#55c4a8" stroke="#12384a" stroke-width="1"/>
 <path id="jersey" fill="none" stroke="#b6efe0" stroke-width="1.9"/>
@@ -95,6 +96,10 @@
  <path d="M-5 1Q-7.2-.6-7 2.3T-3.4 4.2" fill="none" stroke="#bc7f62" stroke-width=".75"/>
  <path d="M5-3.4q1.3-.7 2.5-.1M5.8-.9h1.6M8 6l1.5-.2" fill="none" stroke="#583c38" stroke-width=".8"/>
  </g>
+</g>
+<svg id="athleteSprite" x="-53" y="-53" width="106" height="106" viewBox="0 0 176 176" visibility="hidden" aria-hidden="true" overflow="hidden">
+ <image id="athleteSheet" width="1584" height="880"/>
+</svg>
 <circle r="3.7" fill="#ffa876" stroke="#102d3c" stroke-width="1.2"/></g>
 <g id="inertiaTag" transform="translate(310 46)" pointer-events="none">
  <rect x="-65" y="-37" width="130" height="37" rx="8" fill="#a5bac2"/>
@@ -123,7 +128,8 @@
 <div class="formula"><strong>角運動量 = 慣性モーメント × 角速度</strong><p>空中で角運動量が同じなら、身体を丸めて慣性モーメントが小さくなると、回転は速くなります。伸ばすと遅くなります。</p></div>
 <details class="rubric"><summary>着地の評価基準</summary><p>1回転（360°）または2回転（720°）のうち近い方との角度差と、着地時の屈曲率で評価します。どちらの条件も満たす最上位の評価になります。</p>
 <table><thead><tr><th>評価</th><th>角度差</th><th>屈曲率</th></tr></thead><tbody><tr><th>S</th><td>5°以内</td><td>8%以下</td></tr><tr><th>A</th><td>13°以内</td><td>22%以下</td></tr><tr><th>B</th><td>27°以内</td><td>40%以下</td></tr><tr><th>C</th><td colspan="2">上の条件を満たさない</td></tr></tbody></table></details>
-<p class="note">2次元の学習用モデルです。ジャンプ高は踏切からの重心の上昇量で、ダブルフリップを試せるよう強いジャンプは実際より大きく設定しています。踏切で一定の角運動量を与え、空中では外力による回転の変化を無視します。慣性モーメントは姿勢に応じた仮の値です。着地は所定の時刻での回転角と伸展の度合いで判定し、接地後のバランスは計算しません。実技の指導用ではありません。</p></aside></div></main>
+<p class="note">2次元の学習用モデルです。ジャンプ高は踏切からの重心の上昇量で、ダブルフリップを試せるよう強いジャンプは実際より大きく設定しています。踏切で一定の角運動量を与え、空中では外力による回転の変化を無視します。慣性モーメントは姿勢に応じた仮の値です。着地は所定の時刻での回転角と伸展の度合いで判定し、接地後のバランスは計算しません。実技の指導用ではありません。</p>
+<p class="note">人物素材：<a href="https://grab3d.com/models/characters/female-athlete/">Grab3D Female Athlete</a>（CC0）。3Dモデルから側面表示用の画像を作成。</p></aside></div></main>
 <script id="physics">
 const L=28,G=9.81,TAU=.075,STEP=1/240,MAX_FLIGHT=2.10;
 const radToDeg=r=>r*180/Math.PI,degToRad=d=>d*Math.PI/180;
@@ -166,6 +172,14 @@ function sweep(elapsed){
 const $=s=>document.getElementById(s);
 let s=makeState(),mode='ready',pointer=null,key=false,acc=0,last=null,previewPose=0,chargeTime=0,jump=null,timing=null;
 let frames=[],trial=null,replayTime=0,replayIndex=0,replayPaused=false;
+let spriteReady=false,spriteFrame=-1;
+const atlas=$('athleteSheet');
+atlas.addEventListener('load',()=>{
+ spriteReady=true;
+ $('athleteSprite').setAttribute('visibility','visible');
+ $('athleteFallback').setAttribute('visibility','hidden');
+});
+atlas.setAttribute('href','assets/athlete-poses.webp');
 const path=(...p)=>p.map((a,i)=>[i?'L':'M',...a].join(' ')).join(' ');
 const joint=(p,l,a)=>[p[0]+l*Math.sin(a),p[1]+l*Math.cos(a)];
 const offset=([x,y])=>[x-4,y+2];
@@ -179,6 +193,14 @@ function fitted(points,widths){
  return path(...pairs.map(p=>p[0]),...pairs.map(p=>p[1]).reverse())+' Z';
 }
 function body(p){
+ if(spriteReady){
+  const frame=Math.round(44*Math.max(0,Math.min(1,p)));
+  if(frame!==spriteFrame){
+   $('athleteSprite').setAttribute('viewBox',`${(frame%9)*176} ${Math.floor(frame/9)*176} 176 176`);
+   spriteFrame=frame;
+  }
+  return;
+ }
  const hip=[0,0],lean=.51*p,shoulder=joint(hip,31,Math.PI-lean),head=joint(shoulder,17,Math.PI-.38*p);
  const thigh=.04+1.98*p,shank=thigh-.12-2.25*p,knee=joint(hip,24,thigh),ankle=joint(knee,24,shank);
  const heel=joint(ankle,4,shank-Math.PI/2),toe=joint(ankle,11,shank+Math.PI/2);
