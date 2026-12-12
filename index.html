@@ -150,7 +150,11 @@
 <p class="note">2次元の学習用モデルです。ジャンプ高は踏切からの重心の上昇量で、ダブルフリップを試せるよう強いジャンプは実際より大きく設定しています。踏切で一定の角運動量を与え、空中では外力による回転の変化を無視します。慣性モーメントは姿勢に応じた仮の値です。着地は所定の時刻での回転角と伸展の度合いで判定し、接地後のバランスは計算しません。実技の指導用ではありません。</p>
 <p class="note">人物素材：<a href="https://grab3d.com/models/characters/female-athlete/">Grab3D Female Athlete</a>（CC0）。3Dモデルから側面表示用の画像を作成。</p></aside></div></main>
 <script id="physics">
-const L=28,G=9.81,TAU=.075,STEP=1/240,MAX_FLIGHT=2.10;
+const L=28,G=9.81,FLEXION_TAU=.075,EXTENSION_RATE=.8,STEP=1/240,MAX_FLIGHT=2.10;
+function easePose(pose,target,dt){
+ const rate=(target===0?EXTENSION_RATE:1)/FLEXION_TAU;
+ return target+(pose-target)*Math.exp(-dt*rate);
+}
 const radToDeg=r=>r*180/Math.PI,degToRad=d=>d*Math.PI/180;
 const I=p=>10.5-7*p;
 function launchFor(power){
@@ -159,7 +163,7 @@ function launchFor(power){
 }
 const makeState=()=>({t:0,pose:0,angle:0});
 function advance(s,target,T){
- const dt=Math.min(STEP,T-s.t),nextPose=target+(s.pose-target)*Math.exp(-dt/TAU);
+ const dt=Math.min(STEP,T-s.t),nextPose=easePose(s.pose,target,dt);
  s.angle+=L*dt/I((s.pose+nextPose)/2);s.pose=nextPose;s.t=Math.min(T,s.t+dt);
 }
 const grades=[['S',5,.08],['A',13,.22],['B',27,.40]];
@@ -325,7 +329,7 @@ function tick(now){
  }else{
   chargeTime=(chargeTime+dt)%CHARGE_CYCLE;
   if(mode==='ready'){
-   const target=held()?1:0;previewPose=target+(previewPose-target)*Math.exp(-dt*4/TAU);
+   const target=held()?1:0;previewPose=easePose(previewPose,target,dt*4);
   }
  }
  show();requestAnimationFrame(tick);
