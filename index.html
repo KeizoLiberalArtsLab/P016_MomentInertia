@@ -58,8 +58,21 @@
 .stage .spark1{left:2%}.stage .spark2{right:1%}.stage .spark3{right:4%}.stage .spark4{left:3%}
 @media(max-width:450px){.stage .grade-card{padding:5px 2px}.stage #gradeLetter{font-size:2.1rem}.stage .miss-ripple{width:30px;height:4px;bottom:1px}}
 @media(max-width:420px){.stage-label{top:20%}}
-</style></head>
-<body><main><header><div class="brandbar"><div class="brand">PHYSICS PLAYGROUND / 16</div><img class="university-logo" src="assets/hokusho-university.png" width="2172" height="724" alt="北翔大学 HOKUSHO UNIVERSITY"></div><h1>バックフリップ・ラボ</h1><p>ジャンプ力を決め、空中で身体を丸めてから伸ばそう。高いジャンプでは2回転にも挑戦できます。</p></header>
+</style><style id="physics-playground-header">
+.pp-series-header{display:block}
+.pp-series-header .pp-series-row{display:flex;justify-content:space-between;align-items:center;gap:clamp(8px,2vw,16px)}
+.pp-series-header .pp-series-label{color:#117061;font:750 .78rem/1.3 system-ui,-apple-system,sans-serif;letter-spacing:.12em;margin:0}
+.pp-series-header .pp-series-logo{display:block;flex:none;width:clamp(110px,18vw,160px);max-width:40%;height:auto}
+.pp-series-header .pp-series-title,.pp-series-header + .pp-series-title{color:#193246;font-size:clamp(1.55rem,4vw,2.5rem);font-weight:750;line-height:1.15;letter-spacing:-.02em;margin:.35rem 0 .45rem}
+.pp-series-header.pp-series-light{background:#f2f6f8;color:#193246}
+.pp-series-header.pp-series-light>p{color:#436374}
+.pp-series-header.pp-series-dark .pp-series-label{color:#6ee6d2}
+.pp-series-header.pp-series-dark .pp-series-title{color:#f0f6f3}
+.pp-series-header.pp-series-dark .pp-series-logo{background:#f2f6f8;border-radius:6px;padding:3px}
+@media(max-width:420px){.pp-series-header .pp-series-label{font-size:.7rem;letter-spacing:.08em}}
+</style>
+</head>
+<body><main><header class="pp-series-header"><div class="brandbar pp-series-row"><div class="brand pp-series-label">PHYSICS PLAYGROUND / 16</div><img class="university-logo pp-series-logo" src="assets/hokusho-university.png" width="2172" height="724" alt="北翔大学 HOKUSHO UNIVERSITY"></div><h1 class="pp-series-title">バックフリップ・ラボ</h1><p>ジャンプ力を決め、空中で身体を丸めてから伸ばそう。高いジャンプでは2回転にも挑戦できます。</p></header>
 <div class="grid">
 <section class="card" aria-label="バックフリップの操作">
 <div class="stage"><section id="gradeCard" class="card grade-card" data-grade="pending" aria-label="着地評価" aria-live="polite" aria-atomic="true">
