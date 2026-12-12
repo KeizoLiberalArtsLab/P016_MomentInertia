@@ -76,7 +76,10 @@
 .pp-series-header.pp-series-dark .pp-series-logo{background:#f2f6f8;border-radius:6px;padding:3px}
 @media(max-width:420px){.pp-series-header .pp-series-label{font-size:.7rem;letter-spacing:.08em}}
 </style>
-</head>
+<style>
+#launch[data-action=prepare]{background:#2856a5;border-color:#2856a5}
+#launch[data-action=prepare]:hover:not(:disabled){background:#214884;border-color:#214884}
+</style></head>
 <body><main><header class="pp-series-header"><div class="brandbar pp-series-row"><div class="brand pp-series-label">PHYSICS PLAYGROUND / 16</div><img class="university-logo pp-series-logo" src="assets/hokusho-university.png" width="2172" height="724" alt="北翔大学 HOKUSHO UNIVERSITY"></div><h1 class="pp-series-title">バックフリップ・ラボ</h1><p>ジャンプ力を決め、空中で身体を丸めてから伸ばそう。高いジャンプでは2回転にも挑戦できます。</p></header>
 <div class="grid">
 <section class="card" aria-label="バックフリップの操作">
@@ -144,7 +147,7 @@
  <span class="power-limit" aria-hidden="true">弱い</span>
 </div></div>
 <div class="controls">
-<div class="actions"><button id="launch">ジャンプ</button><button id="replay" disabled>直前のリプレイ</button><div class="flight-review"><input id="flightTimeline" aria-label="飛行の進み具合" type="range" min="0" max="1000" value="0" disabled><span id="flightTime">—</span></div></div>
+<div class="actions"><button id="launch" data-action="jump">ジャンプ</button><button id="replay" disabled>直前のリプレイ</button><div class="flight-review"><input id="flightTimeline" aria-label="飛行の進み具合" type="range" min="0" max="1000" value="0" disabled><span id="flightTime">—</span></div></div>
 <button id="tuck" aria-pressed="false">押している間だけ丸める</button>
 <p class="hint">PC：マウスかスペースキーを長押し。スマホ：ボタンを長押し。離すと伸展します。</p>
 <div class="demo-actions"><button id="demo">お手本：1回転</button><button id="demoDouble">お手本：2回転</button><select id="speed" aria-label="再生速度"><option value="1" selected>実時間</option><option value=".42">ゆっくり</option></select></div>
@@ -269,6 +272,11 @@ function body(p){
 }
 const held=()=>pointer!==null||key;
 function show(){
+ const launch=$('launch'),action=mode==='done'||mode==='replay'?'prepare':'jump';
+ if(launch.dataset.action!==action){
+  launch.dataset.action=action;
+  launch.textContent=action==='prepare'?'もう一度ジャンプ':'ジャンプ';
+ }
  const replaying=mode==='replay',playing=mode==='play'||mode==='demo'||replaying,u=jump?s.t/jump.T:0,p=mode==='ready'?previewPose:s.pose;
  const rise=jump?Math.max(0,jump.v*s.t-.5*G*s.t*s.t):0;
  // Reserve room for the larger illustration and top meter without changing the simulated jump.
@@ -325,7 +333,7 @@ function begin(turns=0){
 function endFlight(){
  mode='done';replayPaused=false;pointer=null;key=false;chargeTime=0;
  for(const id of ['launch','demo','demoDouble','replay'])$(id).disabled=false;
- $('launch').textContent='もう一度ジャンプ';$('replay').textContent='直前のリプレイ';$('tuck').disabled=false;
+ $('replay').textContent='直前のリプレイ';$('tuck').disabled=false;
  renderGrade(trial.grade);
 }
 function seekReplay(time){
@@ -390,7 +398,7 @@ function launchOrPrepare(){
  mode='ready';
  s=makeState();jump=null;timing=null;chargeTime=0;previewPose=0;last=null;
  pointer=null;key=false;replayPaused=false;
- $('launch').textContent='ジャンプ';$('replay').textContent='直前のリプレイ';$('tuck').disabled=false;
+ $('replay').textContent='直前のリプレイ';$('tuck').disabled=false;
  renderGrade(null);show();
 }
 $('launch').addEventListener('click',launchOrPrepare);$('demo').addEventListener('click',()=>begin(1));$('demoDouble').addEventListener('click',()=>begin(2));
