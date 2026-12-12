@@ -126,7 +126,15 @@
 <div><dt>ジャンプ高</dt><dd><span id="height">—</span> <small>m</small></dd></div>
 <div><dt>滞空時間</dt><dd><span id="airtime">—</span> <small>s</small></dd></div></dl>
 <div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div><div class="axis"><span>踏切</span><span>飛行の進み具合</span><span>着地</span></div>
-<div class="formula"><strong>角運動量 = 慣性モーメント × 角速度</strong><p>空中で角運動量が同じなら、身体を丸めて慣性モーメントが小さくなると、回転は速くなります。伸ばすと遅くなります。</p></div>
+<section class="formula" aria-labelledby="inertiaDefinition">
+<h2 id="inertiaDefinition">慣性モーメントとは？</h2>
+<p>慣性モーメントは、<strong>ある軸のまわりで回転の速さを変えにくい度合い</strong>です。同じ質量でも、回転軸から遠くに質量があるほど大きくなります。</p>
+<p><strong><var>I</var> = Σ <var>m</var><sub>i</sub><var>r</var><sub>i</sub><sup>2</sup></strong>（単位：kg·m²）</p>
+<p><var>m</var><sub>i</sub> は物体を細かく分けた各部分の質量、<var>r</var><sub>i</sub> はその部分から回転軸までの垂直距離です。同じ質量の部分が軸から2倍遠くにあると、その部分の寄与は4倍になります。</p>
+<p><strong>バックフリップでは</strong>、重心を通る左右方向の軸を考えます。身体を丸めると手足が軸に近づき、慣性モーメントが小さくなります。伸ばすと大きくなります。</p>
+<p><strong>角運動量 = 慣性モーメント × 角速度</strong></p>
+<p>空中で角運動量がほぼ一定なら、丸めると速く回り、伸ばすとゆっくり回ります。アニメーション上部の黄色い棒で確かめてみましょう。</p>
+</section>
 <details class="rubric"><summary>着地の評価基準</summary><p>1回転（360°）または2回転（720°）のうち近い方との角度差と、着地時の屈曲率で評価します。どちらの条件も満たす最上位の評価になります。</p>
 <table><thead><tr><th>評価</th><th>角度差</th><th>屈曲率</th></tr></thead><tbody><tr><th>S</th><td>5°以内</td><td>8%以下</td></tr><tr><th>A</th><td>13°以内</td><td>22%以下</td></tr><tr><th>B</th><td>27°以内</td><td>40%以下</td></tr><tr><th>C</th><td colspan="2">上の条件を満たさない</td></tr></tbody></table></details>
 <p class="note">2次元の学習用モデルです。ジャンプ高は踏切からの重心の上昇量で、ダブルフリップを試せるよう強いジャンプは実際より大きく設定しています。踏切で一定の角運動量を与え、空中では外力による回転の変化を無視します。慣性モーメントは姿勢に応じた仮の値です。着地は所定の時刻での回転角と伸展の度合いで判定し、接地後のバランスは計算しません。実技の指導用ではありません。</p>
