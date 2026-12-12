@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>バックフリップ・ラボ</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;color:#193246;background:#eef4f6;font-synthesis:none}*{box-sizing:border-box}body{margin:0}main{max-width:1110px;margin:auto;padding:clamp(15px,3vw,34px)}header p{margin:7px 0 20px;color:#436374}.brand{font-size:.8rem;letter-spacing:.14em;font-weight:750;color:#117061}h1{margin:.32rem 0;font-size:clamp(1.65rem,4vw,2.5rem);letter-spacing:-.02em}h2{font-size:1.05rem;margin:.2rem 0 .6rem}.grid{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(245px,1fr);gap:16px;align-items:start}.card{background:#fff;border:1px solid #d9e5e8;border-radius:18px;overflow:hidden}.panel{padding:18px}.stage{position:relative}.stage svg{display:block;width:100%;height:auto;background:#102d3c}.stage-label{position:absolute;top:12px;left:14px;background:#16394a;color:#dbe9ec;border:1px solid #37616a;border-radius:20px;padding:5px 11px;font-size:.82rem}.controls{display:grid;gap:10px;padding:16px}.actions{display:flex;flex-wrap:wrap;gap:8px}.actions>*{flex:1;min-width:max-content}button,select{font:inherit;color:#214456;background:#edf4f5;border:1px solid #c9dbdf;border-radius:10px;padding:9px 12px;cursor:pointer}button:hover{background:#e1eeee}button:focus-visible,select:focus-visible{outline:3px solid #168c7b;outline-offset:3px}button:disabled{opacity:.55;cursor:default}#launch{background:#117061;border-color:#117061;color:#fff;font-weight:750}#tuck{touch-action:none;-webkit-touch-callout:none;user-select:none;background:#173f55;color:#fff;border-color:#173f55;min-height:56px;font-weight:750}#tuck[aria-pressed=true]{background:#a74629;border-color:#a74629}.hint{color:#426170;font-size:.89rem;margin:0;line-height:1.5}.status{min-height:3.1rem;padding:10px 12px;background:#edf7f4;border-radius:9px;font-size:.92rem;line-height:1.5}.status strong{display:block}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}.metrics>div{padding:10px;background:#eef5f6;border-radius:8px}.metrics dt{font-size:.8rem;color:#3e616e}.metrics dd{margin:1px 0 0;font-weight:760;font-variant-numeric:tabular-nums}.metrics small{color:#426475;font-size:.7rem}.readout{margin:10px 0 0;font-size:.85rem;color:#436374}.progress{height:6px;background:#dce9e9;border-radius:6px;overflow:hidden;margin:14px 0 5px}.bar{height:100%;width:0;background:#168678}.axis{display:flex;justify-content:space-between;color:#416573;font-size:.76rem}.formula{background:#e8f4ef;border-radius:11px;padding:11px 13px;margin-top:15px;line-height:1.6}.formula p{margin:5px 0 0;font-size:.88rem}.note{font-size:.82rem;color:#446471;line-height:1.6;margin:12px 0 0}#demo{font-size:.9rem}select{min-width:0}@media(max-width:690px){.grid{grid-template-columns:1fr;gap:12px}.panel{padding:15px}.controls{padding:12px}.stage-label{top:8px;left:9px;font-size:.72rem}.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.metrics>div{padding:7px}.metrics dt{font-size:.7rem}}@media(max-width:420px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Keep the readouts left of the animation on wide screens. */
+@media(min-width:691px){
+ .grid{grid-template-columns:minmax(245px,1fr) minmax(0,2.35fr)}
+ .grid>.panel{grid-column:1;grid-row:1}
+ .grid>section{grid-column:2;grid-row:1}
+}
+
+.power{background:#eef7f5;border:1px solid #d3e6e1;border-radius:12px;padding:9px 12px}
+.power-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px}
+#powerValue{font-weight:750;color:#116f60;font-variant-numeric:tabular-nums}
+.power-track{height:12px;border-radius:8px;background:#d5e7e4;overflow:hidden}
+#powerFill{height:100%;width:100%;transform:scaleX(0);transform-origin:left;background:linear-gradient(90deg,#2c9a89,#127364)}
+.power .axis{margin-top:4px}.actions .demo{font-size:.88rem}
+#feedback[data-grade=S]{box-shadow:inset 4px 0 #b87d23;background:#fff5dd}
+#feedback[data-grade=A],#feedback[data-grade=B]{box-shadow:inset 4px 0 #288974}
+#feedback[data-grade=C]{box-shadow:inset 4px 0 #b96147;background:#fff1ec}
+.rubric{margin-top:12px;font-size:.82rem;color:#426170;line-height:1.55}.rubric summary{cursor:pointer;font-weight:700}
+.rubric table{border-collapse:collapse;width:100%;text-align:left}.rubric td,.rubric th{padding:.25rem .2rem;border-bottom:1px solid #dce9e9}
+</style></head>
+<body><main><header><div class="brand">PHYSICS PLAYGROUND / PROTOTYPE</div><h1>バックフリップ・ラボ</h1><p>ジャンプ力を決め、空中で身体を丸めてから伸ばそう。高いジャンプでは2回転にも挑戦できます。</p></header>
+<div class="grid">
+<section class="card" aria-label="バックフリップの操作">
+<div class="stage"><svg id="scene" viewBox="0 0 620 340" role="img" aria-label="重心を中心に回転する人間モデル">
+<defs><pattern id="grid" width="31" height="31" patternUnits="userSpaceOnUse"><path d="M31 0H0V31" fill="none" stroke="#315464" opacity=".53"/></pattern></defs>
+<rect width="620" height="340" fill="url(#grid)"/><path d="M0 290H620V340H0Z" fill="#14394a"/><path d="M0 290H620" stroke="#5c8a93" stroke-width="2"/>
+<path id="flightArc" d="M390 239Q302 62 214 239" fill="none" stroke="#84b6c0" stroke-width="2" opacity=".55" stroke-dasharray="4 7"/>
+<ellipse id="shadow" cx="390" cy="292" rx="28" ry="5" fill="#08202c" opacity=".72"/>
+<path d="M193 295H235" stroke="#45cfac" stroke-width="3" stroke-linecap="round"/><text x="214" y="319" text-anchor="middle" fill="#cce9ea" font-size="14">着地</text><text x="390" y="319" text-anchor="middle" fill="#cce9ea" font-size="14">踏切</text>
+<g id="body" stroke-linecap="round" stroke-linejoin="round"><path id="farLeg" stroke="#729aa5" stroke-width="12" fill="none"/><path id="farArm" stroke="#729aa5" stroke-width="8" fill="none"/><path id="torso" stroke="#75e0c6" stroke-width="17" fill="none"/><path id="leg" stroke="#e2f4f4" stroke-width="12" fill="none"/><path id="arm" stroke="#e2f4f4" stroke-width="8" fill="none"/><circle id="head" fill="#f6cfac" r="11"/><circle id="eye" fill="#193246" r="1.9"/><circle r="3.7" fill="#ffa876" stroke="#102d3c" stroke-width="1.2"/></g>
+</svg><span class="stage-label" id="phase">準備</span></div>
+<div class="controls">
+<div class="power"><div class="power-head"><strong>ジャンプ力</strong><output id="powerValue">0%</output></div>
+<div id="powerGauge" class="power-track" role="meter" aria-label="ジャンプ力" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="powerFill"></div></div>
+<div class="axis"><span>弱い</span><span>強い・ダブルに挑戦</span></div></div>
+<div class="actions"><button id="launch">ジャンプ</button><button id="demo">お手本：1回転</button><button id="demoDouble">お手本：2回転</button><select id="speed" aria-label="再生速度"><option value="1" selected>実時間</option><option value=".42">ゆっくり</option></select></div>
+<button id="tuck" aria-pressed="false">押している間だけ丸める</button>
+<p class="hint">PC：マウスかスペースキーを長押し。スマホ：ボタンを長押し。離すと伸展します。</p>
+<div class="status" id="feedback" role="status"><strong>動くゲージを見て「ジャンプ」</strong><span>押した瞬間の強さでジャンプ高が決まります。</span></div></div></section>
+<aside class="card panel"><h2>姿勢と回転</h2><dl class="metrics">
+<div><dt>身体屈曲</dt><dd id="pose">0%</dd></div>
+<div><dt>慣性モーメント</dt><dd><span id="inertia">10.5</span> <small>kg·m²</small></dd></div>
+<div><dt>回転の速さ</dt><dd><span id="omega">0</span> <small>°/s</small></dd></div>
+<div><dt>回転角</dt><dd id="angle">0°</dd></div>
+<div><dt>ジャンプ高</dt><dd><span id="height">—</span> <small>m</small></dd></div>
+<div><dt>滞空時間</dt><dd><span id="airtime">—</span> <small>s</small></dd></div></dl>
+<div class="progress" aria-hidden="true"><div class="bar" id="bar"></div></div><div class="axis"><span>踏切</span><span>飛行の進み具合</span><span>着地</span></div>
+<div class="formula"><strong>角運動量 = 慣性モーメント × 角速度</strong><p>空中で角運動量が同じなら、身体を丸めて慣性モーメントが小さくなると、回転は速くなります。伸ばすと遅くなります。</p></div>
+<details class="rubric"><summary>着地の評価基準</summary><p>1回転（360°）または2回転（720°）のうち近い方との角度差と、着地時の屈曲率で評価します。どちらの条件も満たす最上位の評価になります。</p>
+<table><thead><tr><th>評価</th><th>角度差</th><th>屈曲率</th></tr></thead><tbody><tr><th>S</th><td>5°以内</td><td>8%以下</td></tr><tr><th>A</th><td>13°以内</td><td>22%以下</td></tr><tr><th>B</th><td>27°以内</td><td>40%以下</td></tr><tr><th>C</th><td colspan="2">上の条件を満たさない</td></tr></tbody></table></details>
+<p class="note">2次元の学習用モデルです。ジャンプ高は踏切からの重心の上昇量で、ダブルフリップを試せるよう強いジャンプは実際より大きく設定しています。踏切で一定の角運動量を与え、空中では外力による回転の変化を無視します。慣性モーメントは姿勢に応じた仮の値です。着地は所定の時刻での回転角と伸展の度合いで判定し、接地後のバランスは計算しません。実技の指導用ではありません。</p></aside></div></main>
+<script id="physics">
+const L=28,G=9.81,TAU=.075,STEP=1/240,MAX_FLIGHT=2.10;
+const radToDeg=r=>r*180/Math.PI,degToRad=d=>d*Math.PI/180;
+const I=p=>10.5-7*p;
+function launchFor(power){
+ const p=Math.max(0,Math.min(1,power)),T=.94+(MAX_FLIGHT-.94)*p,v=G*T/2;
+ return {power:p,T,v,height:v*v/(2*G)};
+}
+const makeState=()=>({t:0,pose:0,angle:0});
+function advance(s,target,T){
+ const dt=Math.min(STEP,T-s.t),nextPose=target+(s.pose-target)*Math.exp(-dt/TAU);
+ s.angle+=L*dt/I((s.pose+nextPose)/2);s.pose=nextPose;s.t=Math.min(T,s.t+dt);
+}
+const grades=[['S',5,.08],['A',13,.22],['B',27,.40]];
+function judge(s){
+ const angle=radToDeg(s.angle),turns=angle<540?1:2,delta=angle-360*turns;
+ const grade=grades.find(([,a,p])=>Math.abs(delta)<=a+1e-9&&s.pose<=p+1e-9)?.[0]??'C';
+ let hint='足が下を向き、身体を伸ばして着地できました。';
+ if(grade==='C')hint=Math.abs(delta)>27?(delta<0?'回転不足。もう少し長く丸めてみましょう。':'回りすぎ。もう少し早く離してみましょう。'):'着地で丸まりすぎています。もう少し早く離してみましょう。';
+ if(grade==='A'||grade==='B')hint=s.pose>.08?'Sを狙うなら、もう少し伸展して着地。':'Sを狙うなら、足が真下を向くようにタイミングを微調整。';
+ return {grade,turns,angle,delta,hint};
+}
+const demoPose=(t,timing)=>t>=timing.start&&t<timing.end?1:0;
+function planDemo(turns){
+ const jump=launchFor(turns===2?1:.34),start=.10;
+ let lo=start,hi=jump.T;
+ for(let i=0;i<20;i++){
+  const end=(lo+hi)/2,sim=makeState();
+  while(sim.t<jump.T)advance(sim,demoPose(sim.t,{start,end}),jump.T);
+  if(sim.angle<turns*2*Math.PI)lo=end;else hi=end;
+ }
+ return {jump,timing:{start,end:(lo+hi)/2}};
+}
+const CHARGE_RISE=1.4,CHARGE_CYCLE=1.6;
+function sweep(elapsed){
+ return Math.min(1,(elapsed%CHARGE_CYCLE)/CHARGE_RISE);
+}
+</script>
+<script id="ui">
+const $=s=>document.getElementById(s);
+let s=makeState(),mode='ready',pointer=null,key=false,acc=0,last=null,previewPose=0,chargeTime=0,jump=null,timing=null;
+const path=(...p)=>p.map((a,i)=>[i?'L':'M',...a].join(' ')).join(' ');
+const joint=(p,l,a)=>[p[0]+l*Math.sin(a),p[1]+l*Math.cos(a)];
+const offset=p=>[p[0]-4,p[1]+2];
+function body(p){
+ const hip=[0,0],shoulder=joint(hip,31,Math.PI-.51*p),head=joint(shoulder,19,Math.PI-.38*p);
+ const thigh=.04+1.98*p,knee=joint(hip,24,thigh),ankle=joint(knee,24,thigh-.12-2.25*p);
+ const toe=[ankle[0]+10,ankle[1]+2],elbow=joint(shoulder,16,.13+1.23*p),hand=joint(elbow,17,.6+1.6*p);
+ // Center the illustration around a weighted estimate of segment positions.
+ const cx=(hip[0]*3+shoulder[0]+head[0]+knee[0]+ankle[0]+hand[0]*.3)/7.3;
+ const cy=(hip[1]*3+shoulder[1]+head[1]+knee[1]+ankle[1]+hand[1]*.3)/7.3;
+ const c=([x,y])=>[x-cx,y-cy];
+ $('torso').setAttribute('d',path(c(hip),c(shoulder)));
+ $('leg').setAttribute('d',path(c(hip),c(knee),c(ankle),c(toe)));
+ $('arm').setAttribute('d',path(c(shoulder),c(elbow),c(hand)));
+ $('farLeg').setAttribute('d',path(...[hip,knee,ankle,toe].map(a=>c(offset(a)))));
+ $('farArm').setAttribute('d',path(...[shoulder,elbow,hand].map(a=>c(offset(a)))));
+ for(const [id,x,y]of [['head',...c(head)],['eye',...c([head[0]+7,head[1]-1])]]){$(id).setAttribute('cx',x);$(id).setAttribute('cy',y);}
+}
+const held=()=>pointer!==null||key;
+function show(){
+ const playing=mode==='play'||mode==='demo',u=jump?s.t/jump.T:0,p=mode==='ready'?previewPose:s.pose;
+ const rise=jump?Math.max(0,jump.v*s.t-.5*G*s.t*s.t):0;
+ const scale=135/launchFor(1).height,x=390-176*u,y=239-scale*rise,degrees=radToDeg(s.angle);
+ const displayedPower=Math.round(sweep(chargeTime)*100)/100;
+ const planned=jump??launchFor(displayedPower);
+ $('flightArc').setAttribute('d',`M390 239Q302 ${239-2*scale*planned.height} 214 239`);
+ $('height').textContent=jump?jump.height.toFixed(2):'—';
+ $('airtime').textContent=jump?jump.T.toFixed(2):'—';
+ const power=Math.round((playing?jump.power:displayedPower)*100);
+ $('powerValue').textContent=power+'%';$('powerFill').style.transform=`scaleX(${power/100})`;
+ $('powerGauge').setAttribute('aria-valuenow',power);
+ $('powerGauge').setAttribute('aria-valuetext',power+'%'+(playing?'（確定）':''));
+ $('body').setAttribute('transform',`translate(${x} ${y}) rotate(${-degrees})`);body(p);
+ $('shadow').setAttribute('cx',x);$('shadow').setAttribute('rx',28-56*u*(1-u));
+ $('pose').textContent=Math.round(p*100)+'%';$('inertia').textContent=I(p).toFixed(1);
+ $('omega').textContent=playing?Math.round(radToDeg(L/I(p))):0;
+ $('angle').textContent=Math.round(degrees)+'°';$('bar').style.width=(u*100)+'%';
+ $('phase').textContent=mode==='ready'?'準備':mode==='done'?'着地':mode==='demo'?'お手本':p>.5?'空中・屈曲':'空中';
+ $('tuck').setAttribute('aria-pressed',String(mode==='demo'?demoPose(s.t,timing)===1:held()));
+ $('tuck').textContent=(mode==='demo'?demoPose(s.t,timing)===1:held())?'丸める ｜ 離すと伸展':'押している間だけ丸める';
+}
+function feedback(title,detail){$('feedback').replaceChildren(Object.assign(document.createElement('strong'),{textContent:title}),Object.assign(document.createElement('span'),{textContent:detail}));}
+function begin(turns=0){
+ if(mode==='play'||mode==='demo')return;
+ if(turns){({jump,timing}=planDemo(turns));}else{jump=launchFor(Math.round(sweep(chargeTime)*100)/100);timing=null;}
+ mode=turns?'demo':'play';s=makeState();acc=0;last=null;pointer=null;key=false;previewPose=0;
+ for(const id of ['launch','demo','demoDouble'])$(id).disabled=true;
+ delete $('feedback').dataset.grade;
+ feedback(turns?`お手本を再生中：${turns}回転`:'飛行中',turns?'丸める・伸ばすタイミングを見てみましょう。':'長押しで丸め、着地より早めに離して伸ばしましょう。');
+ show();
+}
+function tick(now){
+ const dt=last===null?0:Math.min(.06,(now-last)/1000);last=now;
+ if(mode==='play'||mode==='demo'){
+  acc+=dt*Number($('speed').value);
+  while(acc>=STEP&&s.t<jump.T){advance(s,mode==='demo'?demoPose(s.t,timing):(held()?1:0),jump.T);acc-=STEP;}
+  if(s.t>=jump.T){
+   mode='done';pointer=null;key=false;chargeTime=0;
+   for(const id of ['launch','demo','demoDouble'])$(id).disabled=false;
+   $('launch').textContent='もう一度ジャンプ';
+   const {grade,turns,angle,delta,hint}=judge(s);
+   $('feedback').dataset.grade=grade;
+   feedback(`${grade}評価 ｜ ${angle.toFixed(1)}°（${turns}回転との差 ${Math.abs(delta).toFixed(1)}°）`,
+    `着地時の屈曲 ${Math.round(s.pose*100)}%・ジャンプ力 ${Math.round(jump.power*100)}%。${hint}`);
+  }
+ }else{
+  chargeTime=(chargeTime+dt)%CHARGE_CYCLE;
+  if(mode==='ready'){
+   const target=held()?1:0;previewPose=target+(previewPose-target)*Math.exp(-dt*4/TAU);
+  }
+ }
+ show();requestAnimationFrame(tick);
+}
+$('launch').addEventListener('click',()=>begin());$('demo').addEventListener('click',()=>begin(1));$('demoDouble').addEventListener('click',()=>begin(2));
+const control=$('tuck');
+control.addEventListener('contextmenu',e=>e.preventDefault());
+control.addEventListener('pointerdown',e=>{if(e.button!==0||pointer!==null||mode==='demo'||mode==='done')return;e.preventDefault();pointer=e.pointerId;control.setPointerCapture(e.pointerId);control.focus({preventScroll:true});show();});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])control.addEventListener(event,e=>{if(pointer===e.pointerId){pointer=null;show();}});
+function acceptsSpace(e){return !e.altKey&&!e.ctrlKey&&!e.metaKey&&e.code==='Space'&&((mode==='play'&&e.target?.tagName!=='SELECT')||e.target===control);}
+document.addEventListener('keydown',e=>{if(!acceptsSpace(e))return;e.preventDefault();if(mode==='play'||mode==='ready')key=true;show();});
+document.addEventListener('keyup',e=>{if(e.code==='Space'&&(key||acceptsSpace(e))){e.preventDefault();key=false;show();}});
+function release(){pointer=null;key=false;show();}
+window.addEventListener('blur',release);
+document.addEventListener('visibilitychange',()=>{last=null;if(document.hidden)release();});
+show();requestAnimationFrame(tick);
+</script></body></html>
