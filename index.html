@@ -104,9 +104,9 @@
  <!-- Lift the warm skin tones while preserving the dark hair and coral/blue uniform. -->
  <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 12 -12 0 -0.47" result="warmMask"/>
  <feComponentTransfer in="SourceGraphic" result="lit">
-  <feFuncR type="linear" slope=".78" intercept=".22"/>
-  <feFuncG type="linear" slope=".76" intercept=".23"/>
-  <feFuncB type="linear" slope=".75" intercept=".22"/>
+  <feFuncR type="linear" slope=".65" intercept=".35"/>
+  <feFuncG type="linear" slope=".62" intercept=".37"/>
+  <feFuncB type="linear" slope=".59" intercept=".39"/>
  </feComponentTransfer>
  <feComposite in="lit" in2="warmMask" operator="in" result="skinHighlights"/>
  <feComposite in="skinHighlights" in2="SourceGraphic" operator="over"/>
