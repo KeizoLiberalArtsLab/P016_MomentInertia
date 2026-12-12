@@ -79,6 +79,14 @@
 <style>
 #launch[data-action=prepare]{background:#2856a5;border-color:#2856a5}
 #launch[data-action=prepare]:hover:not(:disabled){background:#214884;border-color:#214884}
+</style><style>
+.panel .metrics{grid-template-columns:1fr}
+.panel .metrics>div{padding:10px 12px}
+.metric-track{display:block;width:100%;height:8px;background:#d1e2e5;border-radius:8px;overflow:hidden;margin-top:6px}
+.metric-fill{display:block;width:0;height:100%;border-radius:inherit}
+#poseFill{background:#138171}
+#inertiaFill{background:#efb321;width:100%}
+#omegaFill{background:#365da2}
 </style></head>
 <body><main><header class="pp-series-header"><div class="brandbar pp-series-row"><div class="brand pp-series-label">PHYSICS PLAYGROUND / 16</div><img class="university-logo pp-series-logo" src="assets/hokusho-university.png" width="2172" height="724" alt="北翔大学 HOKUSHO UNIVERSITY"></div><h1 class="pp-series-title">バックフリップ・ラボ</h1><p>ジャンプ力を決め、空中で身体を丸めてから伸ばそう。高いジャンプでは2回転にも挑戦できます。</p></header>
 <div class="grid">
@@ -153,12 +161,10 @@
 <div class="demo-actions"><button id="demo">お手本：1回転</button><button id="demoDouble">お手本：2回転</button><select id="speed" aria-label="再生速度"><option value="1" selected>実時間</option><option value=".42">ゆっくり</option></select></div>
 </div></section>
 <aside class="card panel"><h2>姿勢と回転</h2><dl class="metrics">
-<div><dt>身体屈曲</dt><dd id="pose">0%</dd></div>
-<div><dt>慣性モーメント</dt><dd><span id="inertia">10.5</span> <small>kg·m²</small></dd></div>
-<div><dt>回転の速さ</dt><dd><span id="omega">0</span> <small>°/s</small></dd></div>
-<div><dt>回転角</dt><dd id="angle">0°</dd></div>
-<div><dt>ジャンプ高</dt><dd><span id="height">—</span> <small>m</small></dd></div>
-<div><dt>滞空時間</dt><dd><span id="airtime">—</span> <small>s</small></dd></div></dl>
+<div><dt>身体屈曲</dt><dd><span id="pose">0%</span><span class="metric-track" aria-hidden="true"><span id="poseFill" class="metric-fill"></span></span></dd></div>
+<div><dt>慣性モーメント</dt><dd><span id="inertia">10.5</span> <small>kg·m²</small><span class="metric-track" aria-hidden="true"><span id="inertiaFill" class="metric-fill"></span></span></dd></div>
+<div><dt>回転の速さ</dt><dd><span id="omega">0</span> <small>°/s</small><span class="metric-track" aria-hidden="true"><span id="omegaFill" class="metric-fill"></span></span></dd></div>
+</dl>
 
 <section class="formula" aria-labelledby="inertiaDefinition">
 <h2 id="inertiaDefinition">慣性モーメントとは？</h2>
@@ -284,8 +290,6 @@ function show(){
  const displayedPower=Math.round(sweep(chargeTime)*100)/100;
  const planned=jump??launchFor(displayedPower);
  $('flightArc').setAttribute('d',`M390 ${GROUND_PIVOT}Q302 ${GROUND_PIVOT-2*scale*planned.height} 214 ${GROUND_PIVOT}`);
- $('height').textContent=jump?jump.height.toFixed(2):'—';
- $('airtime').textContent=jump?jump.T.toFixed(2):'—';
  const powerLocked=mode!=='ready'&&Boolean(jump);
  const power=Math.round((powerLocked?jump.power:displayedPower)*100);
  $('powerFill').style.clipPath=`inset(${100-power}% 0 0 0)`;
@@ -297,8 +301,11 @@ function show(){
  $('pose').textContent=Math.round(p*100)+'%';$('inertia').textContent=$('stageInertia').textContent=inertia.toFixed(1);
  // Zero-based gauge: the fully extended posture (I(0)) sets the right edge.
  $('stageInertiaFill').setAttribute('width',260*Math.max(0,Math.min(1,inertia/I(0))));
- $('omega').textContent=playing?Math.round(radToDeg(L/inertia)):0;
- $('angle').textContent=Math.round(degrees)+'°';
+ const omega=playing?radToDeg(L/inertia):0;
+ $('omega').textContent=Math.round(omega);
+ $('poseFill').style.width=`${p*100}%`;
+ $('inertiaFill').style.width=`${100*inertia/I(0)}%`;
+ $('omegaFill').style.width=`${100*omega/radToDeg(L/I(1))}%`;
  const timeline=$('flightTimeline'),at=replaying?replayTime:s.t;
  const canSeek=Boolean(trial)&&(mode==='done'||replaying);
  const timeLabel=jump?`${at.toFixed(2)} / ${jump.T.toFixed(2)} s`:'—';
