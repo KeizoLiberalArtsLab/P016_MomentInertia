@@ -39,7 +39,12 @@
 .grade-card[data-grade="A"]{background:#e5f3ef;color:#12634f;border-color:#8bc4b5}
 .grade-card[data-grade="B"]{background:#e9eff7;color:#465f83;border-color:#aebed3}
 .grade-card[data-grade="C"]{background:#f1edef;color:#6e5765;border-color:#d1c4cd}
-.grade-card[data-grade="C"] #gradeLetter{opacity:.75}
+.grade-card[data-grade="C"] #gradeLetter{color:#705e6b;opacity:.84;transform:translateY(6px) rotate(-8deg);animation:missDrop .62s cubic-bezier(.27,.05,.48,1) both}
+.miss-ripple{display:none;position:absolute;bottom:4px;left:50%;width:52px;height:6px;border-radius:50%;background:#83727e;transform:translateX(-50%);opacity:.22}
+.grade-card[data-grade="C"] .miss-ripple{display:block;animation:missRipple .62s ease-out both}
+@keyframes missDrop{0%{transform:translateY(-17px) rotate(6deg);opacity:.95}42%{transform:translateY(12px) rotate(-10deg) scale(1.07,.91);opacity:.9}62%{transform:translateY(3px) rotate(-7deg)}100%{transform:translateY(6px) rotate(-8deg);opacity:.84}}
+@keyframes missRipple{0%,32%{transform:translateX(-50%) scaleX(.38);opacity:0}55%{transform:translateX(-50%) scaleX(1.16);opacity:.48}100%{transform:translateX(-50%) scaleX(1);opacity:.22}}
+@media(prefers-reduced-motion:reduce){.grade-card[data-grade="C"] #gradeLetter,.grade-card[data-grade="C"] .miss-ripple{animation:none}}
 .sparkle{display:none;position:absolute;color:#88540a;font-size:1.6rem;line-height:1;text-shadow:0 0 9px #fff9bd;pointer-events:none}
 .grade-card[data-grade="S"] .sparkle{display:block;animation:glint .8s ease-in-out 3 both}
 .spark1{top:12%;left:17%}.spark2{top:8%;right:15%;animation-delay:.2s!important}
@@ -55,7 +60,7 @@
  <h2>着地評価</h2>
  <div class="grade-visual">
   <span class="sparkle spark1" aria-hidden="true">✦</span><span class="sparkle spark2" aria-hidden="true">✧</span><span class="sparkle spark3" aria-hidden="true">✦</span><span class="sparkle spark4" aria-hidden="true">✧</span>
-  <strong id="gradeLetter">—</strong>
+  <span class="miss-ripple" aria-hidden="true"></span><strong id="gradeLetter">—</strong>
  </div>
  <p id="gradeCaption">着地すると評価が出ます</p>
 </section>
@@ -199,7 +204,7 @@ function show(){
  $('tuck').setAttribute('aria-pressed',String(tucked));
  $('tuck').textContent=replaying?(tucked?'記録：屈曲':'記録：伸展'):tucked?'丸める ｜ 離すと伸展':'押している間だけ丸める';
 }
-const captions={S:'見事な着地！',A:'安定した着地',B:'あと一歩',C:'もう一度チャレンジ'};
+const captions={S:'見事な着地！',A:'安定した着地',B:'あと一歩',C:'着地ならず…'};
 function renderGrade(grade){
  $('gradeCard').dataset.grade=grade||'pending';
  $('gradeLetter').textContent=grade||'—';
