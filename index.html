@@ -250,15 +250,26 @@ async function playCountdownTone(text){
   await countdownAudioReady;
   const audio=countdownAudio;
   if(sequence!==countdownSequence||!audio||audio.state!=='running'||$('jumpCountdown').textContent!==text||document.hidden)return;
-  const final=text==='Jump!',now=audio.currentTime,duration=final?.34:.12;
-  const osc=audio.createOscillator(),gain=audio.createGain();
-  osc.type='triangle';osc.frequency.setValueAtTime(final?1080:540,now);
-  gain.gain.setValueAtTime(0,now);
-  gain.gain.linearRampToValueAtTime(final?.13:.1,now+.008);
-  gain.gain.exponentialRampToValueAtTime(.001,now+duration);
-  osc.connect(gain);gain.connect(audio.destination);
-  osc.onended=()=>{osc.disconnect();gain.disconnect();};
-  osc.start(now);osc.stop(now+duration+.01);
+  const final=text==='Jump!',now=audio.currentTime,duration=final ? .42 : .16;
+  // A soft A-minor chord for the three short signals; a brighter A-major chord for takeoff.
+  const voices=final
+   ? [[220,.19,'sine'],[440,.27,'triangle'],[554.365,.18,'sine'],[659.255,.22,'sine'],[880,.14,'sine']]
+   : [[220,.38,'triangle'],[261.626,.17,'sine'],[329.628,.25,'sine'],[440,.20,'sine']];
+  const bus=audio.createGain(),peak=final ? .24 : .21;
+  bus.gain.setValueAtTime(0,now);
+  bus.gain.linearRampToValueAtTime(peak,now+.008);
+  bus.gain.setValueAtTime(peak,now+(final ? .075 : .035));
+  bus.gain.exponentialRampToValueAtTime(.001,now+duration);
+  bus.connect(audio.destination);
+  let remaining=voices.length;
+  for(const [hz,weight,type] of voices){
+   const osc=audio.createOscillator(),voice=audio.createGain();
+   osc.type=type;osc.frequency.setValueAtTime(hz,now);
+   voice.gain.setValueAtTime(weight,now);
+   osc.connect(voice);voice.connect(bus);
+   osc.onended=()=>{osc.disconnect();voice.disconnect();if(--remaining===0)bus.disconnect();};
+   osc.start(now);osc.stop(now+duration+.01);
+  }
  }catch(_){/* Sound is optional; keep the visual countdown playable. */}
 }
 let spriteReady=false,spriteFrame=-1;
