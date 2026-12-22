@@ -11,7 +11,10 @@
 }
 
 .jump-countdown{position:absolute;z-index:3;top:45%;left:50%;transform:translate(-50%,-50%);min-width:1.5em;text-align:center;pointer-events:none;color:#fff;font-size:clamp(2.7rem,9vw,5.4rem);font-weight:850;line-height:1.05;text-shadow:0 2px 10px #102d3c,0 0 18px #102d3c}
-.jump-countdown[data-cue=jump]{color:#ffd75c;font-size:clamp(2.2rem,7vw,4.2rem)}
+.jump-countdown[data-cue=count]{display:grid;place-items:center;width:1.68em;height:1.68em}
+.jump-countdown[data-cue=count]::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg var(--countdown-sweep,0deg),rgba(255,255,255,.9) var(--countdown-sweep,0deg) 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
+.jump-countdown[data-cue=jump]{top:29%;color:#ffd75c;font-size:clamp(2.2rem,7vw,4.2rem);opacity:.52;text-shadow:0 2px 5px #102d3c}
+.jump-countdown[hidden][data-cue]{display:none}
 .stage .power{position:absolute;z-index:1;top:17%;right:3%;bottom:14%;width:clamp(44px,11%,74px);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;justify-items:center;gap:clamp(2px,.45vw,6px);padding:clamp(3px,.75vw,8px) 2px;border:1px solid #497887;border-radius:10px;background:#102d3cee;color:#e5f4f6;pointer-events:none}
 .power-head{white-space:nowrap;font-size:clamp(.56rem,1.35vw,.8rem);line-height:1.2}
 .power-limit{font-size:clamp(.53rem,1.12vw,.72rem);line-height:1.15;color:#c9dfe4}
@@ -289,6 +292,7 @@ function show(){
  const cue=$('jumpCountdown'),cueText=mode==='countdown'?String(Math.max(1,Math.ceil(countdownRemaining-1e-9))):mode==='play'&&jumpCueRemaining>0?'Jump!':'';
  cue.hidden=!cueText;cue.dataset.cue=cueText==='Jump!'?'jump':'count';
  if(cue.textContent!==cueText)cue.textContent=cueText;
+ if(mode==='countdown')cue.style.setProperty('--countdown-sweep',`${Math.max(0,Math.min(360,360*(Number(cueText)-countdownRemaining)))}deg`);
  const replaying=mode==='replay',playing=mode==='play'||mode==='demo'||replaying,u=jump?s.t/jump.T:0,p=mode==='ready'?previewPose:s.pose;
  const rise=jump?Math.max(0,jump.v*s.t-.5*G*s.t*s.t):0;
  // Reserve room for the larger illustration and top meter without changing the simulated jump.
