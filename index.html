@@ -232,6 +232,35 @@ const ATHLETE_SCALE=1.5, GROUND_PIVOT=290-51*ATHLETE_SCALE, MAX_DISPLAY_RISE=91;
 let s=makeState(),mode='ready',pointer=null,key=false,acc=0,last=null,previewPose=0,chargeTime=0,jump=null,timing=null;
 let frames=[],trial=null,replayTime=0,replayPaused=false;
 let countdownRemaining=0,jumpCueRemaining=0;
+let countdownAudio=null,countdownAudioReady=null,countdownSequence=0;
+function prepareCountdownAudio(){
+ countdownSequence++;
+ try{
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)return;
+  if(!countdownAudio||countdownAudio.state==='closed')countdownAudio=new Audio();
+  countdownAudioReady=countdownAudio.state==='running'?Promise.resolve():countdownAudio.resume();
+  countdownAudioReady=countdownAudioReady.catch(()=>{});
+ }catch(_){countdownAudioReady=null;}
+}
+async function playCountdownTone(text){
+ if(!['3','2','1','Jump!'].includes(text)||!countdownAudioReady)return;
+ const sequence=countdownSequence;
+ try{
+  await countdownAudioReady;
+  const audio=countdownAudio;
+  if(sequence!==countdownSequence||!audio||audio.state!=='running'||$('jumpCountdown').textContent!==text||document.hidden)return;
+  const final=text==='Jump!',now=audio.currentTime,duration=final?.34:.12;
+  const osc=audio.createOscillator(),gain=audio.createGain();
+  osc.type='triangle';osc.frequency.setValueAtTime(final?1080:540,now);
+  gain.gain.setValueAtTime(0,now);
+  gain.gain.linearRampToValueAtTime(final?.13:.1,now+.008);
+  gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+  osc.connect(gain);gain.connect(audio.destination);
+  osc.onended=()=>{osc.disconnect();gain.disconnect();};
+  osc.start(now);osc.stop(now+duration+.01);
+ }catch(_){/* Sound is optional; keep the visual countdown playable. */}
+}
 let spriteReady=false,spriteFrame=-1;
 const atlas=$('athleteSheet');
 atlas.addEventListener('load',()=>{
@@ -291,7 +320,7 @@ function show(){
  }
  const cue=$('jumpCountdown'),cueText=mode==='countdown'?String(Math.max(1,Math.ceil(countdownRemaining-1e-9))):mode==='play'&&jumpCueRemaining>0?'Jump!':'';
  cue.hidden=!cueText;cue.dataset.cue=cueText==='Jump!'?'jump':'count';
- if(cue.textContent!==cueText)cue.textContent=cueText;
+ if(cue.textContent!==cueText){cue.textContent=cueText;playCountdownTone(cueText);}
  if(mode==='countdown')cue.style.setProperty('--countdown-sweep',`${Math.max(0,Math.min(360,360*(Number(cueText)-countdownRemaining)))}deg`);
  const replaying=mode==='replay',playing=mode==='play'||mode==='demo'||replaying,u=jump?s.t/jump.T:0,p=mode==='ready'?previewPose:s.pose;
  const rise=jump?Math.max(0,jump.v*s.t-.5*G*s.t*s.t):0;
@@ -339,6 +368,7 @@ function renderGrade(grade){
 }
 function startCountdown(){
  if(mode!=='ready')return;
+ prepareCountdownAudio();
  jump=launchFor(Math.round(sweep(chargeTime)*100)/100);timing=null;s=makeState();
  countdownRemaining=3;jumpCueRemaining=0;mode='countdown';
  pointer=null;key=false;previewPose=0;last=null;
