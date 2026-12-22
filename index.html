@@ -10,6 +10,8 @@
  .grid>section{grid-column:2;grid-row:1}
 }
 
+.jump-countdown{position:absolute;z-index:3;top:45%;left:50%;transform:translate(-50%,-50%);min-width:1.5em;text-align:center;pointer-events:none;color:#fff;font-size:clamp(2.7rem,9vw,5.4rem);font-weight:850;line-height:1.05;text-shadow:0 2px 10px #102d3c,0 0 18px #102d3c}
+.jump-countdown[data-cue=jump]{color:#ffd75c;font-size:clamp(2.2rem,7vw,4.2rem)}
 .stage .power{position:absolute;z-index:1;top:17%;right:3%;bottom:14%;width:clamp(44px,11%,74px);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;justify-items:center;gap:clamp(2px,.45vw,6px);padding:clamp(3px,.75vw,8px) 2px;border:1px solid #497887;border-radius:10px;background:#102d3cee;color:#e5f4f6;pointer-events:none}
 .power-head{white-space:nowrap;font-size:clamp(.56rem,1.35vw,.8rem);line-height:1.2}
 .power-limit{font-size:clamp(.53rem,1.12vw,.72rem);line-height:1.15;color:#c9dfe4}
@@ -148,6 +150,7 @@
  <text x="0" y="-10.5" text-anchor="middle" fill="#183241" font-size="25.5" font-weight="760"><tspan id="stageInertia">10.5</tspan><tspan font-size="16.5"> kg·m²</tspan></text>
 </g>
 </svg><span class="stage-label" id="phase">準備</span>
+<div class="jump-countdown" id="jumpCountdown" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 <div class="power">
  <strong class="power-head">ジャンプ力</strong>
  <span class="power-limit" aria-hidden="true">強い</span>
@@ -225,6 +228,7 @@ const $=s=>document.getElementById(s);
 const ATHLETE_SCALE=1.5, GROUND_PIVOT=290-51*ATHLETE_SCALE, MAX_DISPLAY_RISE=91;
 let s=makeState(),mode='ready',pointer=null,key=false,acc=0,last=null,previewPose=0,chargeTime=0,jump=null,timing=null;
 let frames=[],trial=null,replayTime=0,replayPaused=false;
+let countdownRemaining=0,jumpCueRemaining=0;
 let spriteReady=false,spriteFrame=-1;
 const atlas=$('athleteSheet');
 atlas.addEventListener('load',()=>{
@@ -282,6 +286,9 @@ function show(){
   launch.dataset.action=action;
   launch.textContent=action==='prepare'?'もう一度ジャンプ':'ジャンプ';
  }
+ const cue=$('jumpCountdown'),cueText=mode==='countdown'?String(Math.max(1,Math.ceil(countdownRemaining-1e-9))):mode==='play'&&jumpCueRemaining>0?'Jump!':'';
+ cue.hidden=!cueText;cue.dataset.cue=cueText==='Jump!'?'jump':'count';
+ if(cue.textContent!==cueText)cue.textContent=cueText;
  const replaying=mode==='replay',playing=mode==='play'||mode==='demo'||replaying,u=jump?s.t/jump.T:0,p=mode==='ready'?previewPose:s.pose;
  const rise=jump?Math.max(0,jump.v*s.t-.5*G*s.t*s.t):0;
  // Reserve room for the larger illustration and top meter without changing the simulated jump.
@@ -315,7 +322,7 @@ function show(){
   timeline.setAttribute('aria-valuetext',jump?`${at.toFixed(2)} 秒、全 ${jump.T.toFixed(2)} 秒`:'試技はまだありません');
  }
  $('phase').hidden=mode==='done';
- $('phase').textContent=mode==='done'?'':mode==='ready'?'準備':replaying?(replayPaused?'リプレイ停止中':'リプレイ'):mode==='demo'?'お手本':p>.5?'空中・屈曲':'空中';
+ $('phase').textContent=mode==='done'?'':mode==='ready'?'準備':mode==='countdown'?'ジャンプ準備':replaying?(replayPaused?'リプレイ停止中':'リプレイ'):mode==='demo'?'お手本':p>.5?'空中・屈曲':'空中';
  const tucked=replaying?Boolean(s.tucked):mode==='demo'?demoPose(s.t,timing)===1:held();
  $('tuck').setAttribute('aria-pressed',String(tucked));
  $('tuck').textContent=replaying?(tucked?'記録：屈曲':'記録：伸展'):tucked?'丸める ｜ 離すと伸展':'押している間だけ丸める';
@@ -326,10 +333,18 @@ function renderGrade(grade){
  $('gradeLetter').textContent=grade||'—';
  $('gradeCaption').textContent=grade?captions[grade]:'結果待ち';
 }
-function begin(turns=0){
- if(mode==='play'||mode==='demo'||(mode==='replay'&&!replayPaused))return;
- if(turns){({jump,timing}=planDemo(turns));}else{jump=launchFor(Math.round(sweep(chargeTime)*100)/100);timing=null;}
- mode=turns?'demo':'play';s=makeState();acc=0;last=null;pointer=null;key=false;previewPose=0;
+function startCountdown(){
+ if(mode!=='ready')return;
+ jump=launchFor(Math.round(sweep(chargeTime)*100)/100);timing=null;s=makeState();
+ countdownRemaining=3;jumpCueRemaining=0;mode='countdown';
+ pointer=null;key=false;previewPose=0;last=null;
+ for(const id of ['launch','demo','demoDouble','replay','tuck'])$(id).disabled=true;
+ renderGrade(null);show();
+}
+function begin(turns=0,lockedPower=null){
+ if(mode==='play'||mode==='demo'||(mode==='replay'&&!replayPaused)||(mode==='countdown'&&(turns||lockedPower===null)))return;
+ if(turns){({jump,timing}=planDemo(turns));}else{jump=launchFor(lockedPower??Math.round(sweep(chargeTime)*100)/100);timing=null;}
+ mode=turns?'demo':'play';countdownRemaining=0;jumpCueRemaining=lockedPower===null?0:.55;s=makeState();acc=0;last=null;pointer=null;key=false;previewPose=0;
  frames=[{...s,tucked:false}];
  for(const id of ['launch','demo','demoDouble','replay'])$(id).disabled=true;
  $('tuck').disabled=Boolean(turns);$('replay').textContent='直前のリプレイ';
@@ -337,7 +352,7 @@ function begin(turns=0){
  show();
 }
 function endFlight(){
- mode='done';replayPaused=false;pointer=null;key=false;chargeTime=0;
+ mode='done';jumpCueRemaining=0;replayPaused=false;pointer=null;key=false;chargeTime=0;
  for(const id of ['launch','demo','demoDouble','replay'])$(id).disabled=false;
  $('replay').textContent='直前のリプレイ';$('tuck').disabled=false;
  renderGrade(trial.grade);
@@ -373,7 +388,11 @@ function startReplay(){
 }
 function tick(now){
  const dt=last===null?0:Math.min(.06,(now-last)/1000);last=now;
- if(mode==='play'||mode==='demo'){
+ if(mode==='countdown'){
+  countdownRemaining=Math.max(0,countdownRemaining-dt);
+  if(countdownRemaining<=1e-9)begin(0,jump.power);
+ }else if(mode==='play'||mode==='demo'){
+  jumpCueRemaining=Math.max(0,jumpCueRemaining-dt);
   acc+=dt*Number($('speed').value);
   while(acc>=STEP&&s.t<jump.T){
    const tucked=mode==='demo'?demoPose(s.t,timing):(held()?1:0);
@@ -399,7 +418,7 @@ $('flightTimeline').addEventListener('input',e=>{
  enterReplay(trial.jump.T*Number(e.target.value)/1000,true);
 });
 function launchOrPrepare(){
- if(mode==='ready'){begin();return;}
+ if(mode==='ready'){startCountdown();return;}
  if(mode!=='done'&&(mode!=='replay'||!replayPaused))return;
  mode='ready';
  s=makeState();jump=null;timing=null;chargeTime=0;previewPose=0;last=null;
@@ -410,7 +429,7 @@ function launchOrPrepare(){
 $('launch').addEventListener('click',launchOrPrepare);$('demo').addEventListener('click',()=>begin(1));$('demoDouble').addEventListener('click',()=>begin(2));
 const control=$('tuck');
 control.addEventListener('contextmenu',e=>e.preventDefault());
-control.addEventListener('pointerdown',e=>{if(e.button!==0||pointer!==null||mode==='demo'||mode==='done')return;e.preventDefault();pointer=e.pointerId;control.setPointerCapture(e.pointerId);control.focus({preventScroll:true});show();});
+control.addEventListener('pointerdown',e=>{if(e.button!==0||pointer!==null||(mode!=='ready'&&mode!=='play'))return;e.preventDefault();pointer=e.pointerId;control.setPointerCapture(e.pointerId);control.focus({preventScroll:true});show();});
 for(const event of ['pointerup','pointercancel','lostpointercapture'])control.addEventListener(event,e=>{if(pointer===e.pointerId){pointer=null;show();}});
 function acceptsSpace(e){return !e.altKey&&!e.ctrlKey&&!e.metaKey&&e.code==='Space'&&((mode==='play'&&e.target?.tagName!=='SELECT')||e.target===control);}
 document.addEventListener('keydown',e=>{if(!acceptsSpace(e))return;e.preventDefault();if(mode==='play'||mode==='ready')key=true;show();});
