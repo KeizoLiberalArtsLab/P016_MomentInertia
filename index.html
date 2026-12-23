@@ -10,11 +10,6 @@
  .grid>section{grid-column:2;grid-row:1}
 }
 
-.jump-countdown{position:absolute;z-index:3;top:45%;left:50%;transform:translate(-50%,-50%);min-width:1.5em;text-align:center;pointer-events:none;color:#fff;font-size:clamp(2.7rem,9vw,5.4rem);font-weight:850;line-height:1.05;text-shadow:0 2px 10px #102d3c,0 0 18px #102d3c}
-.jump-countdown[data-cue=count]{display:grid;place-items:center;width:1.68em;height:1.68em}
-.jump-countdown[data-cue=count]::before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0deg var(--countdown-sweep,0deg),rgba(255,255,255,.9) var(--countdown-sweep,0deg) 360deg);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px));mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 calc(100% - 4px))}
-.jump-countdown[data-cue=jump]{top:29%;color:#ffd75c;font-size:clamp(2.2rem,7vw,4.2rem);opacity:.52;text-shadow:0 2px 5px #102d3c}
-.jump-countdown[hidden][data-cue]{display:none}
 .stage .power{position:absolute;z-index:1;top:17%;right:3%;bottom:14%;width:clamp(44px,11%,74px);display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;justify-items:center;gap:clamp(2px,.45vw,6px);padding:clamp(3px,.75vw,8px) 2px;border:1px solid #497887;border-radius:10px;background:#102d3cee;color:#e5f4f6;pointer-events:none}
 .power-head{white-space:nowrap;font-size:clamp(.56rem,1.35vw,.8rem);line-height:1.2}
 .power-limit{font-size:clamp(.53rem,1.12vw,.72rem);line-height:1.15;color:#c9dfe4}
@@ -153,7 +148,6 @@
  <text x="0" y="-10.5" text-anchor="middle" fill="#183241" font-size="25.5" font-weight="760"><tspan id="stageInertia">10.5</tspan><tspan font-size="16.5"> kg·m²</tspan></text>
 </g>
 </svg><span class="stage-label" id="phase">準備</span>
-<div class="jump-countdown" id="jumpCountdown" role="status" aria-live="polite" aria-atomic="true" hidden></div>
 <div class="power">
  <strong class="power-head">ジャンプ力</strong>
  <span class="power-limit" aria-hidden="true">強い</span>
@@ -231,47 +225,6 @@ const $=s=>document.getElementById(s);
 const ATHLETE_SCALE=1.5, GROUND_PIVOT=290-51*ATHLETE_SCALE, MAX_DISPLAY_RISE=91;
 let s=makeState(),mode='ready',pointer=null,key=false,acc=0,last=null,previewPose=0,chargeTime=0,jump=null,timing=null;
 let frames=[],trial=null,replayTime=0,replayPaused=false;
-let countdownRemaining=0,jumpCueRemaining=0;
-let countdownAudio=null,countdownAudioReady=null,countdownSequence=0;
-function prepareCountdownAudio(){
- countdownSequence++;
- try{
-  const Audio=window.AudioContext||window.webkitAudioContext;
-  if(!Audio)return;
-  if(!countdownAudio||countdownAudio.state==='closed')countdownAudio=new Audio();
-  countdownAudioReady=countdownAudio.state==='running'?Promise.resolve():countdownAudio.resume();
-  countdownAudioReady=countdownAudioReady.catch(()=>{});
- }catch(_){countdownAudioReady=null;}
-}
-async function playCountdownTone(text){
- if(!['3','2','1','Jump!'].includes(text)||!countdownAudioReady)return;
- const sequence=countdownSequence;
- try{
-  await countdownAudioReady;
-  const audio=countdownAudio;
-  if(sequence!==countdownSequence||!audio||audio.state!=='running'||$('jumpCountdown').textContent!==text||document.hidden)return;
-  const final=text==='Jump!',now=audio.currentTime,duration=final ? .42 : .16;
-  // A soft A-minor chord for the three short signals; a brighter A-major chord for takeoff.
-  const voices=final
-   ? [[220,.19,'sine'],[440,.27,'triangle'],[554.365,.18,'sine'],[659.255,.22,'sine'],[880,.14,'sine']]
-   : [[220,.38,'triangle'],[261.626,.17,'sine'],[329.628,.25,'sine'],[440,.20,'sine']];
-  const bus=audio.createGain(),peak=final ? .24 : .21;
-  bus.gain.setValueAtTime(0,now);
-  bus.gain.linearRampToValueAtTime(peak,now+.008);
-  bus.gain.setValueAtTime(peak,now+(final ? .075 : .035));
-  bus.gain.exponentialRampToValueAtTime(.001,now+duration);
-  bus.connect(audio.destination);
-  let remaining=voices.length;
-  for(const [hz,weight,type] of voices){
-   const osc=audio.createOscillator(),voice=audio.createGain();
-   osc.type=type;osc.frequency.setValueAtTime(hz,now);
-   voice.gain.setValueAtTime(weight,now);
-   osc.connect(voice);voice.connect(bus);
-   osc.onended=()=>{osc.disconnect();voice.disconnect();if(--remaining===0)bus.disconnect();};
-   osc.start(now);osc.stop(now+duration+.01);
-  }
- }catch(_){/* Sound is optional; keep the visual countdown playable. */}
-}
 let spriteReady=false,spriteFrame=-1;
 const atlas=$('athleteSheet');
 atlas.addEventListener('load',()=>{
@@ -329,10 +282,6 @@ function show(){
   launch.dataset.action=action;
   launch.textContent=action==='prepare'?'もう一度ジャンプ':'ジャンプ';
  }
- const cue=$('jumpCountdown'),cueText=mode==='countdown'?String(Math.max(1,Math.ceil(countdownRemaining-1e-9))):mode==='play'&&jumpCueRemaining>0?'Jump!':'';
- cue.hidden=!cueText;cue.dataset.cue=cueText==='Jump!'?'jump':'count';
- if(cue.textContent!==cueText){cue.textContent=cueText;playCountdownTone(cueText);}
- if(mode==='countdown')cue.style.setProperty('--countdown-sweep',`${Math.max(0,Math.min(360,360*(Number(cueText)-countdownRemaining)))}deg`);
  const replaying=mode==='replay',playing=mode==='play'||mode==='demo'||replaying,u=jump?s.t/jump.T:0,p=mode==='ready'?previewPose:s.pose;
  const rise=jump?Math.max(0,jump.v*s.t-.5*G*s.t*s.t):0;
  // Reserve room for the larger illustration and top meter without changing the simulated jump.
@@ -366,7 +315,7 @@ function show(){
   timeline.setAttribute('aria-valuetext',jump?`${at.toFixed(2)} 秒、全 ${jump.T.toFixed(2)} 秒`:'試技はまだありません');
  }
  $('phase').hidden=mode==='done';
- $('phase').textContent=mode==='done'?'':mode==='ready'?'準備':mode==='countdown'?'ジャンプ準備':replaying?(replayPaused?'リプレイ停止中':'リプレイ'):mode==='demo'?'お手本':p>.5?'空中・屈曲':'空中';
+ $('phase').textContent=mode==='done'?'':mode==='ready'?'準備':replaying?(replayPaused?'リプレイ停止中':'リプレイ'):mode==='demo'?'お手本':p>.5?'空中・屈曲':'空中';
  const tucked=replaying?Boolean(s.tucked):mode==='demo'?demoPose(s.t,timing)===1:held();
  $('tuck').setAttribute('aria-pressed',String(tucked));
  $('tuck').textContent=replaying?(tucked?'記録：屈曲':'記録：伸展'):tucked?'丸める ｜ 離すと伸展':'押している間だけ丸める';
@@ -377,19 +326,10 @@ function renderGrade(grade){
  $('gradeLetter').textContent=grade||'—';
  $('gradeCaption').textContent=grade?captions[grade]:'結果待ち';
 }
-function startCountdown(){
- if(mode!=='ready')return;
- prepareCountdownAudio();
- jump=launchFor(Math.round(sweep(chargeTime)*100)/100);timing=null;s=makeState();
- countdownRemaining=3;jumpCueRemaining=0;mode='countdown';
- pointer=null;key=false;previewPose=0;last=null;
- for(const id of ['launch','demo','demoDouble','replay','tuck'])$(id).disabled=true;
- renderGrade(null);show();
-}
-function begin(turns=0,lockedPower=null){
- if(mode==='play'||mode==='demo'||(mode==='replay'&&!replayPaused)||(mode==='countdown'&&(turns||lockedPower===null)))return;
- if(turns){({jump,timing}=planDemo(turns));}else{jump=launchFor(lockedPower??Math.round(sweep(chargeTime)*100)/100);timing=null;}
- mode=turns?'demo':'play';countdownRemaining=0;jumpCueRemaining=lockedPower===null?0:.55;s=makeState();acc=0;last=null;pointer=null;key=false;previewPose=0;
+function begin(turns=0){
+ if(mode==='play'||mode==='demo'||(mode==='replay'&&!replayPaused))return;
+ if(turns){({jump,timing}=planDemo(turns));}else{jump=launchFor(Math.round(sweep(chargeTime)*100)/100);timing=null;}
+ mode=turns?'demo':'play';s=makeState();acc=0;last=null;pointer=null;key=false;previewPose=0;
  frames=[{...s,tucked:false}];
  for(const id of ['launch','demo','demoDouble','replay'])$(id).disabled=true;
  $('tuck').disabled=Boolean(turns);$('replay').textContent='直前のリプレイ';
@@ -397,7 +337,7 @@ function begin(turns=0,lockedPower=null){
  show();
 }
 function endFlight(){
- mode='done';jumpCueRemaining=0;replayPaused=false;pointer=null;key=false;chargeTime=0;
+ mode='done';replayPaused=false;pointer=null;key=false;chargeTime=0;
  for(const id of ['launch','demo','demoDouble','replay'])$(id).disabled=false;
  $('replay').textContent='直前のリプレイ';$('tuck').disabled=false;
  renderGrade(trial.grade);
@@ -433,11 +373,7 @@ function startReplay(){
 }
 function tick(now){
  const dt=last===null?0:Math.min(.06,(now-last)/1000);last=now;
- if(mode==='countdown'){
-  countdownRemaining=Math.max(0,countdownRemaining-dt);
-  if(countdownRemaining<=1e-9)begin(0,jump.power);
- }else if(mode==='play'||mode==='demo'){
-  jumpCueRemaining=Math.max(0,jumpCueRemaining-dt);
+ if(mode==='play'||mode==='demo'){
   acc+=dt*Number($('speed').value);
   while(acc>=STEP&&s.t<jump.T){
    const tucked=mode==='demo'?demoPose(s.t,timing):(held()?1:0);
@@ -463,7 +399,7 @@ $('flightTimeline').addEventListener('input',e=>{
  enterReplay(trial.jump.T*Number(e.target.value)/1000,true);
 });
 function launchOrPrepare(){
- if(mode==='ready'){startCountdown();return;}
+ if(mode==='ready'){begin();return;}
  if(mode!=='done'&&(mode!=='replay'||!replayPaused))return;
  mode='ready';
  s=makeState();jump=null;timing=null;chargeTime=0;previewPose=0;last=null;
