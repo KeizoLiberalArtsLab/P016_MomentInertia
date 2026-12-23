@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>バックフリップ・ラボ</title>
 <style>
-:root{font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;color:#193246;background:#eef4f6;font-synthesis:none}*{box-sizing:border-box}body{margin:0}main{max-width:1110px;margin:auto;padding:clamp(15px,3vw,34px)}header p{margin:7px 0 20px;color:#436374}.brand{font-size:.8rem;letter-spacing:.14em;font-weight:750;color:#117061}h1{margin:.32rem 0;font-size:clamp(1.65rem,4vw,2.5rem);letter-spacing:-.02em}h2{font-size:1.05rem;margin:.2rem 0 .6rem}.grid{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(245px,1fr);gap:16px;align-items:start}.card{background:#fff;border:1px solid #d9e5e8;border-radius:18px;overflow:hidden}.panel{padding:18px}.stage{position:relative}.stage>svg{display:block;width:100%;height:auto;background:#1c3a49}.stage-label{position:absolute;top:12px;left:14px;background:#16394a;color:#dbe9ec;border:1px solid #37616a;border-radius:20px;padding:5px 11px;font-size:.82rem}.controls{display:grid;gap:10px;padding:16px}.actions{display:flex;flex-wrap:wrap;gap:8px}.actions>*{flex:1;min-width:max-content}button,select{font:inherit;color:#214456;background:#edf4f5;border:1px solid #c9dbdf;border-radius:10px;padding:9px 12px;cursor:pointer}button:hover{background:#e1eeee}button:focus-visible,select:focus-visible{outline:3px solid #168c7b;outline-offset:3px}button:disabled{opacity:.55;cursor:default}#launch{background:#117061;border-color:#117061;color:#fff;font-weight:750}.hint{color:#426170;font-size:.89rem;margin:0;line-height:1.5}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}.metrics>div{padding:10px;background:#eef5f6;border-radius:8px}.metrics dt{font-size:.8rem;color:#3e616e}.metrics dd{margin:1px 0 0;font-weight:760;font-variant-numeric:tabular-nums}.metrics small{color:#426475;font-size:.7rem}.readout{margin:10px 0 0;font-size:.85rem;color:#436374}.axis{display:flex;justify-content:space-between;color:#416573;font-size:.76rem}.formula{background:#e8f4ef;border-radius:11px;padding:11px 13px;margin-top:15px;line-height:1.6}.formula p{margin:5px 0 0;font-size:.88rem}.note{font-size:.82rem;color:#446471;line-height:1.6;margin:12px 0 0}#demo{font-size:.9rem}select{min-width:0}@media(max-width:690px){.grid{grid-template-columns:1fr;gap:12px}.panel{padding:15px}.controls{padding:12px}.stage-label{top:8px;left:9px;font-size:.72rem}.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.metrics>div{padding:7px}.metrics dt{font-size:.7rem}}@media(max-width:420px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+:root{font-family:system-ui,-apple-system,"Hiragino Sans",sans-serif;color:#193246;background:#eef4f6;font-synthesis:none}*{box-sizing:border-box}body{margin:0}main{max-width:1110px;margin:auto;padding:clamp(15px,3vw,34px)}header p{margin:7px 0 20px;color:#436374}.brand{font-size:.8rem;letter-spacing:.14em;font-weight:750;color:#117061}h1{margin:.32rem 0;font-size:clamp(1.65rem,4vw,2.5rem);letter-spacing:-.02em}h2{font-size:1.05rem;margin:.2rem 0 .6rem}.grid{display:grid;grid-template-columns:minmax(0,2.35fr) minmax(245px,1fr);gap:16px;align-items:start}.card{background:#fff;border:1px solid #d9e5e8;border-radius:18px;overflow:hidden}.panel{padding:18px}.stage{position:relative}.stage>svg{display:block;width:100%;height:auto;background:#1c3a49}.stage-label{position:absolute;top:12px;left:14px;background:#16394a;color:#dbe9ec;border:1px solid #37616a;border-radius:20px;padding:5px 11px;font-size:.82rem}.controls{display:grid;gap:10px;padding:16px}.actions{display:flex;flex-wrap:wrap;gap:8px}.actions>*{flex:1;min-width:max-content}button,select{font:inherit;color:#214456;background:#edf4f5;border:1px solid #c9dbdf;border-radius:10px;padding:9px 12px;cursor:pointer}button:hover{background:#e1eeee}button:focus-visible,select:focus-visible{outline:3px solid #168c7b;outline-offset:3px}button:disabled{opacity:.55;cursor:default}#launch{background:#117061;border-color:#117061;color:#fff;font-weight:750}#tuck{touch-action:none;-webkit-touch-callout:none;user-select:none;background:#173f55;color:#fff;border-color:#173f55;min-height:56px;font-weight:750}#tuck[aria-pressed=true]{background:#a74629;border-color:#a74629}.hint{color:#426170;font-size:.89rem;margin:0;line-height:1.5}.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}.metrics>div{padding:10px;background:#eef5f6;border-radius:8px}.metrics dt{font-size:.8rem;color:#3e616e}.metrics dd{margin:1px 0 0;font-weight:760;font-variant-numeric:tabular-nums}.metrics small{color:#426475;font-size:.7rem}.readout{margin:10px 0 0;font-size:.85rem;color:#436374}.axis{display:flex;justify-content:space-between;color:#416573;font-size:.76rem}.formula{background:#e8f4ef;border-radius:11px;padding:11px 13px;margin-top:15px;line-height:1.6}.formula p{margin:5px 0 0;font-size:.88rem}.note{font-size:.82rem;color:#446471;line-height:1.6;margin:12px 0 0}#demo{font-size:.9rem}select{min-width:0}@media(max-width:690px){.grid{grid-template-columns:1fr;gap:12px}.panel{padding:15px}.controls{padding:12px}.stage-label{top:8px;left:9px;font-size:.72rem}.metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.metrics>div{padding:7px}.metrics dt{font-size:.7rem}}@media(max-width:420px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* Keep the readouts left of the animation on wide screens. */
 @media(min-width:691px){
@@ -31,19 +31,6 @@
 #flightTimeline:focus-visible{outline:2px solid #168c7b;outline-offset:2px}
 #flightTimeline:disabled{opacity:.55}
 .actions>*{min-width:0;font-size:.88rem;padding:9px 5px}
-.pose-control{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:0 8px;padding:7px 12px;border:1px solid #c9dbdf;border-radius:10px;background:#edf4f5;color:#214456}
-.pose-control label{grid-column:1/-1;text-align:center;font-weight:750;line-height:1.2}
-.pose-control .pose-end{font-size:.75rem;line-height:1.2;font-weight:650}
-.pose-control .pose-end:last-child{text-align:right}
-#tuck{grid-column:1/-1;appearance:none;-webkit-appearance:none;width:100%;min-width:0;height:48px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y;accent-color:#117061}
-#tuck::-webkit-slider-runnable-track{height:14px;border-radius:10px;background:linear-gradient(to right,#117061 0 var(--pose-target,0%),#bed5da var(--pose-target,0%) 100%)}
-#tuck::-moz-range-track{height:14px;border-radius:10px;background:#bed5da}
-#tuck::-moz-range-progress{height:14px;border-radius:10px;background:#117061}
-#tuck::-webkit-slider-thumb{-webkit-appearance:none;width:34px;height:34px;margin-top:-10px;border-radius:50%;background:#fff;border:3px solid #117061;box-shadow:0 2px 5px #19324640}
-#tuck::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #117061;box-shadow:0 2px 5px #19324640}
-#tuck:focus-visible{outline:3px solid #168c7b;outline-offset:2px;border-radius:8px}
-#tuck:disabled{opacity:.65;cursor:default}
-@media(max-width:450px){.pose-control{padding:6px 8px}}
 .demo-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,.9fr);gap:8px}.demo-actions>*{min-width:0;font-size:.88rem;padding:9px 5px}
 @media(max-width:450px){.actions{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}.actions>*,.demo-actions>*{font-size:.82rem}}
 #replay:not(:disabled){color:#174b64;border-color:#a6c6d1;background:#e8f2f6}
@@ -174,8 +161,8 @@
  <span class="power-limit" aria-hidden="true">弱い</span>
 </div></div>
 <div class="controls">
-<div class="actions"><button id="launch" data-action="jump">ジャンプ</button><div class="pose-control"><label for="tuck">身体の姿勢</label><input id="tuck" type="range" min="0" max="100" step="1" value="0" aria-valuetext="伸展"><span class="pose-end">伸ばす</span><span class="pose-end">丸める</span></div><button id="replay" disabled>直前のリプレイ</button><div class="flight-review"><input id="flightTimeline" aria-label="飛行の進み具合" type="range" min="0" max="1000" value="0" disabled><span id="flightTime">—</span></div></div>
-<p class="hint">スライダーを右へ動かすと屈曲、左へ動かすと伸展します。手を離しても設定した位置は変わりません（PCでは矢印キーでも操作できます）。</p>
+<div class="actions"><button id="launch" data-action="jump">ジャンプ</button><button id="tuck" aria-pressed="false">押している間だけ丸める</button><button id="replay" disabled>直前のリプレイ</button><div class="flight-review"><input id="flightTimeline" aria-label="飛行の進み具合" type="range" min="0" max="1000" value="0" disabled><span id="flightTime">—</span></div></div>
+<p class="hint">PC：マウスかスペースキーを長押し。スマホ：ボタンを長押し。離すと伸展します。</p>
 <div class="demo-actions"><button id="demo">お手本：1回転</button><button id="demoDouble">お手本：2回転</button><select id="speed" aria-label="再生速度"><option value="1" selected>実時間</option><option value=".42">ゆっくり</option></select></div>
 </div></section>
 <aside class="card panel"><h2>姿勢と回転</h2><dl class="metrics">
@@ -200,7 +187,7 @@
 <script id="physics">
 const L=28,G=9.81,FLEXION_RATE=.343/.075,EXTENSION_RATE=.3136/.075,STEP=1/240,MAX_FLIGHT=2.10;
 function easePose(pose,target,dt){
- const rate=target<pose?EXTENSION_RATE:FLEXION_RATE;
+ const rate=target===0?EXTENSION_RATE:FLEXION_RATE;
  return target+(pose-target)*Math.exp(-dt*rate);
 }
 const radToDeg=r=>r*180/Math.PI,degToRad=d=>d*Math.PI/180;
@@ -219,7 +206,7 @@ function judge(s){
  const angle=radToDeg(s.angle),turns=angle<540?1:2,delta=angle-360*turns;
  const grade=grades.find(([,a,p])=>Math.abs(delta)<=a+1e-9&&s.pose<=p+1e-9)?.[0]??'C';
  let hint='足が下を向き、身体を伸ばして着地できました。';
- if(grade==='C')hint=Math.abs(delta)>27?(delta<0?'回転不足。もう少し長く丸めてみましょう。':'回りすぎ。もう少し早くスライダーを左に戻してみましょう。'):'着地で丸まりすぎています。もう少し早くスライダーを左に戻してみましょう。';
+ if(grade==='C')hint=Math.abs(delta)>27?(delta<0?'回転不足。もう少し長く丸めてみましょう。':'回りすぎ。もう少し早く離してみましょう。'):'着地で丸まりすぎています。もう少し早く離してみましょう。';
  if(grade==='A'||grade==='B')hint=s.pose>.08?'Sを狙うなら、もう少し伸展して着地。':'Sを狙うなら、足が真下を向くようにタイミングを微調整。';
  return {grade,turns,angle,delta,hint};
 }
@@ -242,7 +229,7 @@ function sweep(elapsed){
 <script id="ui">
 const $=s=>document.getElementById(s);
 const ATHLETE_SCALE=1.5, GROUND_PIVOT=290-51*ATHLETE_SCALE, MAX_DISPLAY_RISE=91;
-let s=makeState(),mode='ready',poseTarget=0,acc=0,last=null,previewPose=0,chargeTime=0,jump=null,timing=null;
+let s=makeState(),mode='ready',pointer=null,key=false,acc=0,last=null,previewPose=0,chargeTime=0,jump=null,timing=null;
 let frames=[],trial=null,replayTime=0,replayPaused=false;
 let countdownRemaining=0,jumpCueRemaining=0;
 let countdownAudio=null,countdownAudioReady=null,countdownSequence=0;
@@ -335,6 +322,7 @@ function body(p){
  piece('sleeve',[shoulder,mix(shoulder,elbow,.28),mix(shoulder,elbow,.47)],[4.5,5.3,4.3]);
  const [hx,hy]=c(head);$('head').setAttribute('transform',`translate(${hx} ${hy}) rotate(${p*12})`);
 }
+const held=()=>pointer!==null||key;
 function show(){
  const launch=$('launch'),action=mode==='done'||mode==='replay'?'prepare':'jump';
  if(launch.dataset.action!==action){
@@ -379,12 +367,9 @@ function show(){
  }
  $('phase').hidden=mode==='done';
  $('phase').textContent=mode==='done'?'':mode==='ready'?'準備':mode==='countdown'?'ジャンプ準備':replaying?(replayPaused?'リプレイ停止中':'リプレイ'):mode==='demo'?'お手本':p>.5?'空中・屈曲':'空中';
- const control=$('tuck'),target=mode==='replay'||mode==='done'||mode==='demo'?(s.target??0):poseTarget;
- const targetPercent=Math.round(100*target),targetText=targetPercent===0?'伸展':targetPercent===100?'最大屈曲':`屈曲指示 ${targetPercent}%`;
- if(Number(control.value)!==targetPercent)control.value=targetPercent;
- control.style.setProperty('--pose-target',`${targetPercent}%`);
- control.setAttribute('aria-valuetext',targetText);
- control.disabled=mode!=='ready'&&mode!=='play';
+ const tucked=replaying?Boolean(s.tucked):mode==='demo'?demoPose(s.t,timing)===1:held();
+ $('tuck').setAttribute('aria-pressed',String(tucked));
+ $('tuck').textContent=replaying?(tucked?'記録：屈曲':'記録：伸展'):tucked?'丸める ｜ 離すと伸展':'押している間だけ丸める';
 }
 const captions={S:'見事な着地！',A:'安定した着地',B:'あと一歩',C:'着地ならず…'};
 function renderGrade(grade){
@@ -397,25 +382,24 @@ function startCountdown(){
  prepareCountdownAudio();
  jump=launchFor(Math.round(sweep(chargeTime)*100)/100);timing=null;s=makeState();
  countdownRemaining=3;jumpCueRemaining=0;mode='countdown';
- previewPose=0;last=null;
+ pointer=null;key=false;previewPose=0;last=null;
  for(const id of ['launch','demo','demoDouble','replay','tuck'])$(id).disabled=true;
  renderGrade(null);show();
 }
 function begin(turns=0,lockedPower=null){
  if(mode==='play'||mode==='demo'||(mode==='replay'&&!replayPaused)||(mode==='countdown'&&(turns||lockedPower===null)))return;
  if(turns){({jump,timing}=planDemo(turns));}else{jump=launchFor(lockedPower??Math.round(sweep(chargeTime)*100)/100);timing=null;}
- mode=turns?'demo':'play';countdownRemaining=0;jumpCueRemaining=lockedPower===null?0:.55;s=makeState();acc=0;last=null;previewPose=0;
- s.target=turns?demoPose(0,timing):poseTarget;
- frames=[{...s}];
+ mode=turns?'demo':'play';countdownRemaining=0;jumpCueRemaining=lockedPower===null?0:.55;s=makeState();acc=0;last=null;pointer=null;key=false;previewPose=0;
+ frames=[{...s,tucked:false}];
  for(const id of ['launch','demo','demoDouble','replay'])$(id).disabled=true;
  $('tuck').disabled=Boolean(turns);$('replay').textContent='直前のリプレイ';
  renderGrade(null);
  show();
 }
 function endFlight(){
- mode='done';jumpCueRemaining=0;replayPaused=false;chargeTime=0;
+ mode='done';jumpCueRemaining=0;replayPaused=false;pointer=null;key=false;chargeTime=0;
  for(const id of ['launch','demo','demoDouble','replay'])$(id).disabled=false;
- $('replay').textContent='直前のリプレイ';$('tuck').disabled=true;
+ $('replay').textContent='直前のリプレイ';$('tuck').disabled=false;
  renderGrade(trial.grade);
 }
 function seekReplay(time){
@@ -436,7 +420,7 @@ function setReplayPaused(paused){
 }
 function enterReplay(time,paused){
  if(mode==='ready')renderGrade(trial.grade);
- mode='replay';jump=trial.jump;
+ mode='replay';jump=trial.jump;pointer=null;key=false;
  seekReplay(time);setReplayPaused(paused);show();
 }
 function startReplay(){
@@ -456,8 +440,8 @@ function tick(now){
   jumpCueRemaining=Math.max(0,jumpCueRemaining-dt);
   acc+=dt*Number($('speed').value);
   while(acc>=STEP&&s.t<jump.T){
-   const target=mode==='demo'?demoPose(s.t,timing):poseTarget;
-   advance(s,target,jump.T);s.target=target;acc-=STEP;frames.push({...s});
+   const tucked=mode==='demo'?demoPose(s.t,timing):(held()?1:0);
+   advance(s,tucked,jump.T);acc-=STEP;frames.push({...s,tucked:Boolean(tucked)});
   }
   if(s.t>=jump.T){
    trial={jump,frames,grade:judge(s).grade};endFlight();
@@ -469,7 +453,7 @@ function tick(now){
   }
  }else if(mode==='ready'){
   chargeTime=(chargeTime+dt)%CHARGE_CYCLE;
-  previewPose=easePose(previewPose,poseTarget,dt*4);
+  const target=held()?1:0;previewPose=easePose(previewPose,target,dt*4);
  }
  show();requestAnimationFrame(tick);
 }
@@ -483,16 +467,20 @@ function launchOrPrepare(){
  if(mode!=='done'&&(mode!=='replay'||!replayPaused))return;
  mode='ready';
  s=makeState();jump=null;timing=null;chargeTime=0;previewPose=0;last=null;
- poseTarget=0;replayPaused=false;
+ pointer=null;key=false;replayPaused=false;
  $('replay').textContent='直前のリプレイ';$('tuck').disabled=false;
  renderGrade(null);show();
 }
 $('launch').addEventListener('click',launchOrPrepare);$('demo').addEventListener('click',()=>begin(1));$('demoDouble').addEventListener('click',()=>begin(2));
-$('tuck').addEventListener('input',e=>{
- if(mode!=='ready'&&mode!=='play')return;
- poseTarget=Math.max(0,Math.min(1,Number(e.target.value)/100));
- show();
-});
-document.addEventListener('visibilitychange',()=>{last=null;});
+const control=$('tuck');
+control.addEventListener('contextmenu',e=>e.preventDefault());
+control.addEventListener('pointerdown',e=>{if(e.button!==0||pointer!==null||(mode!=='ready'&&mode!=='play'))return;e.preventDefault();pointer=e.pointerId;control.setPointerCapture(e.pointerId);control.focus({preventScroll:true});show();});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])control.addEventListener(event,e=>{if(pointer===e.pointerId){pointer=null;show();}});
+function acceptsSpace(e){return !e.altKey&&!e.ctrlKey&&!e.metaKey&&e.code==='Space'&&((mode==='play'&&e.target?.tagName!=='SELECT')||e.target===control);}
+document.addEventListener('keydown',e=>{if(!acceptsSpace(e))return;e.preventDefault();if(mode==='play'||mode==='ready')key=true;show();});
+document.addEventListener('keyup',e=>{if(e.code==='Space'&&(key||acceptsSpace(e))){e.preventDefault();key=false;show();}});
+function release(){pointer=null;key=false;show();}
+window.addEventListener('blur',release);
+document.addEventListener('visibilitychange',()=>{last=null;if(document.hidden)release();});
 show();requestAnimationFrame(tick);
 </script></body></html>
